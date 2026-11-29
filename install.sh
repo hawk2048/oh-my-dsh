@@ -1,7 +1,14 @@
 #!/usr/bin/env sh
-# Install oh-my-dsh as an agent preset (per-session composition) under
-# $DSH_HOME/.agent-presets/oh-my-dsh. Run from a checkout of this repository.
-# This is the "manual preset" path; the primary install is `dsh plugin add`.
+# Install oh-my-dsh's composition into $DSH_HOME/.agent-presets/oh-my-dsh.
+#
+# LEGACY / ARCHIVE ONLY. Current DSH does not read that directory: an agent
+# preset is an @deepseek-ai/dsh-agent-preset declaration carried by a bundle
+# patch, and `dsh plugin add` installs ours (see cordis.patch.yml). This script
+# still populates the directory for DSH builds that predate declaration rows and
+# to keep an inspectable copy of the composition; it will not make a preset
+# appear on a current install.
+#
+# Run from a checkout of this repository.
 #
 # NON-DESTRUCTIVE by design: the preset directory is never deleted. Your own
 # additions survive an upgrade:

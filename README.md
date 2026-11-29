@@ -7,13 +7,13 @@
 
 **A multi-agent orchestration layer for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)** — ports [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)'s orchestration modes onto DSH's native primitives (`workflow` / `subagent` / `ralph` / `goal`).
 
-> Two ways to trigger: **natural language** (30 skills, auto-loaded by the agent) + **slash commands** (13 `/omd-*` commands). Start a session, orchestration is ready.
+> Two ways to trigger: **natural language** (37 skills, auto-loaded by the agent) + **slash commands** (20 `/omd-*` commands). Start a session, orchestration is ready.
 
 [中文](README.zh.md)
 
 ## Quick Start
 
-One command installs all 30 skills + 13 `/omd-*` commands (the OMC plugin-marketplace equivalent):
+One command installs all 37 skills + 20 `/omd-*` commands + the "oh-my-dsh 编排" agent preset (the OMC plugin-marketplace equivalent):
 
 ```sh
 dsh plugin --profile web add github:hawk2048/oh-my-dsh
@@ -36,7 +36,7 @@ Restart the profile, type `/omd` to see command candidates, or use natural langu
 
 - **Zero configuration** — one `dsh plugin add` installs everything; the bundle self-registers, no setup wizard.
 - **Team-first orchestration** — Team is the canonical staged pipeline (`team-plan → team-prd → team-exec → team-verify → team-fix`), built on DSH's native `workflow`.
-- **Natural language interface** — describe what you want; the 30 `omd-*` skills auto-load, nothing to memorize.
+- **Natural language interface** — describe what you want; the 37 `omd-*` skills auto-load, nothing to memorize.
 - **Automatic parallelization** — complex tasks fan out across parallel `subagent`s.
 - **Persistent execution** — Ralph / Autopilot / Ultragoal keep going until verified complete (native `ralph` loops + `goal` cross-turn objectives).
 - **Zero runtime overhead** — adds no new host tools or runtime, just skills over DSH's native primitives, so you keep DSH's own model routing and sandbox.
@@ -99,11 +99,11 @@ Key difference: OMC's HUD is a CLI status line, while oh-my-dsh's HUD is an **in
 ```
 oh-my-dsh/
 ├── package.json              # dsh.bundle manifest (bundle install entry)
-├── cordis.patch.yml          # bundle patch layer (global commands + skills)
+├── cordis.patch.yml          # bundle patch layer: /omd-* commands, the preset declaration, skills
 ├── index.js                  # bundle module entry
-├── agent.cordis.yml          # agent preset composition (= standard + persona + skills + commands)
-├── preset.yml                # preset display metadata
-├── install.ps1 / install.sh  # preset manual install scripts
+├── agent.cordis.yml          # preset composition source (copied into the declaration's plugins)
+├── preset.yml                # preset display metadata (name/description also used by archives)
+├── install.ps1 / install.sh  # legacy directory installer (current DSH ignores .agent-presets/)
 ├── LICENSE
 ├── commands/
 │   └── omd-commands.mjs      # slash-command producer (ESM plugin)
@@ -145,9 +145,7 @@ oh-my-dsh/
 
 ## Install / usage
 
-Two forms — pick one (bundle for global, preset for per-session).
-
-**Form A: bundle (primary, the OMC plugin-marketplace equivalent)** — installs the 13 `/omd-*` commands and 30 skills globally, visible to every session in the profile:
+One command installs the whole thing: the `/omd-*` commands, 37 skills, and an **agent preset** you can pick when creating a session.
 
 ```sh
 # git source (pure JS/Markdown, zero build, no allowBuilds needed; pin with @<tag>)
@@ -157,20 +155,29 @@ dsh plugin --profile web add github:hawk2048/oh-my-dsh
 dsh plugin --profile web add @hawk2048/oh-my-dsh
 ```
 
-Restart the profile. One command, pulled by pnpm — no manual tarball download.
+Restart the profile, create a session, and "oh-my-dsh 编排" is in the preset picker.
 
-**Form B: agent preset (optional, per-session)** — full session with persona and the orchestration toolkit:
+Why it works this way: a preset is an `@deepseek-ai/dsh-agent-preset` declaration carried by a bundle patch — the `preset-oh-my-dsh` row in [`cordis.patch.yml`](cordis.patch.yml) — not a directory on disk. Current DSH does **not** read `$DSH_HOME/.agent-presets/<id>/`; that directory held user presets before declaration rows existed. [`install.ps1`](install.ps1) / [`install.sh`](install.sh) still populate it for older DSH builds and for archiving, but on a current install they add no preset.
 
-```sh
-# Windows
-.\install.ps1
-# macOS / Linux
-./install.sh
+The commands and skills are registered on the host layer, so every session in the profile gets them whether or not it selects the preset. Leave the preset unselected as the profile default if you want plain sessions to stay on the standard agent, and do not set a custom preset as `selectedDefault` before you have confirmed it mounts — a default preset that fails to activate blocks every new session.
+
+See [docs/RELEASE.md](docs/RELEASE.md) for the release path.
+
+### Upgrading from 0.5.0 or a hand-patched profile
+
+`dsh plugin add` only replaces the package; it never touches your own patch layer. So if you ever hand-wrote a `preset-oh-my-dsh` row into `<DSH_HOME>/profiles/<name>/cordis.patch.yml` to repair the missing preset, **that row keeps winning after the upgrade**: rows are applied bundle-first and your patch layer last, and a same-id insert replaces the entry's options wholesale (`this.options = options`, no merge). You get the old plugin list and the old broken package names, and it looks like the upgrade did nothing.
+
+Delete that whole block once, then restart the profile:
+
+```yaml
+# in your profile's cordis.patch.yml — remove this block entirely
+- insert:
+    - id: preset-oh-my-dsh
+      name: '@deepseek-ai/dsh-agent-preset'
+      config: { ... }
 ```
 
-The installer is **non-destructive**: it never deletes the preset directory, keeps skills you added locally, and backs up any local edit it would overwrite as `<name>.bak-<timestamp>`. Re-running is safe and reversible.
-
-Then create a session and pick the "oh-my-dsh 编排" preset (or set it as `agent-presets.default`). See [docs/RELEASE.md](docs/RELEASE.md).
+The preset id (`oh-my-dsh`) does not change, so a previous selection stays valid. After the deletion the bundle's declaration is the only one left and it takes effect on the next session.
 
 ## Usage (in-session)
 

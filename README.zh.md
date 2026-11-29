@@ -7,13 +7,13 @@
 
 **面向 DeepSeek Harness (DSH) 的多智能体编排层** —— 把 [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) 的编排模式，映射到 DSH 原生原语（`workflow` / `subagent` / `ralph` / `goal`）之上。
 
-> 两种触发方式：**自然语言**（30 个随 preset 打包的编排 skill，代理自动加载）+ **斜杠命令**（13 条，敲 `/omd` 即弹出候选）。启动一次会话，编排能力就位。
+> 两种触发方式：**自然语言**（37 个随包安装的编排 skill，代理自动加载）+ **斜杠命令**（20 条，敲 `/omd` 即弹出候选）。启动一次会话，编排能力就位。
 
 [English](README.md) | 中文
 
 ## 快速开始
 
-一条命令装好全部 30 个 skill + 13 条 `/omd-*` 命令（等价 OMC 的插件市场安装）：
+一条命令装好全部 37 个 skill + 20 条 `/omd-*` 命令 +「oh-my-dsh 编排」preset（等价 OMC 的插件市场安装）：
 
 ```sh
 dsh plugin --profile web add github:hawk2048/oh-my-dsh
@@ -36,7 +36,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 
 - **零配置**——一条 `dsh plugin add` 装好全部；bundle 自注册，无需安装向导。
 - **Team 优先编排**——Team 是标准分阶段流水线（`team-plan → team-prd → team-exec → team-verify → team-fix`），构建在 DSH 原生 `workflow` 上。
-- **自然语言交互**——说清需求即可，30 个 `omd-*` skill 自动加载，无需记命令。
+- **自然语言交互**——说清需求即可，37 个 `omd-*` skill 自动加载，无需记命令。
 - **自动并行**——复杂任务扇出到并行 `subagent`。
 - **持久执行**——Ralph / Autopilot / Ultragoal 不达验证完成不罢休（原生 `ralph` 循环 + `goal` 跨轮目标）。
 - **零运行时开销**——不引入新宿主工具或运行时，只是 DSH 原生原语之上的 skill，保留 DSH 自己的模型路由与沙箱。
@@ -146,9 +146,7 @@ oh-my-dsh/
 
 ## 安装 / 使用
 
-两种安装方式，**任选其一即可**（bundle 装全局、preset 按会话选）。
-
-**方式 A：组合包 bundle（主要，等价 OMC 的插件市场安装）** —— 全局装好 13 条 `/omd-*` 命令与 30 个 skill，profile 里所有会话可见：
+一条命令装全部：`/omd-*` 命令、37 个 skill，以及新建会话时能选中的**「oh-my-dsh 编排」preset**。
 
 ```sh
 # git 源码安装（纯 JS/Markdown，零构建，无需 allowBuilds 授权；用 @<tag> 可锁定版本）
@@ -158,20 +156,29 @@ dsh plugin --profile web add github:hawk2048/oh-my-dsh
 dsh plugin --profile web add @hawk2048/oh-my-dsh
 ```
 
-装完重启 profile 即可。用户全程只敲一条命令，由 pnpm 拉取，**不手动下载压缩包**。
+装完重启 profile，新建会话时预设下拉里就有「oh-my-dsh 编排」。
 
-**方式 B：agent preset（可选，按会话选择）** —— 含 persona 与编排工具集的全量会话：
+**为什么是这样**：preset 是 bundle patch 里的一行 `@deepseek-ai/dsh-agent-preset` 声明（[`cordis.patch.yml`](cordis.patch.yml) 里的 `preset-oh-my-dsh`），不是磁盘上的目录。现在的 DSH **不读** `$DSH_HOME/.agent-presets/<id>/`——那是「声明行」出现之前的旧格式。[`install.ps1`](install.ps1) / [`install.sh`](install.sh) 仍会写那个目录，只对旧版 DSH 和归档有意义，在当前安装上不会产生 preset。
 
-```sh
-# Windows
-.\install.ps1
-# macOS / Linux
-./install.sh
+命令与技能注册在 host 层，profile 里每个会话都能用，选不选 preset 都一样。想让普通会话留在标准代理，就别把自定义 preset 设成 `selectedDefault`；确认它能挂载之前也别设——默认 preset 挂不上会让所有新会话都建不出来。
+
+发布流程见 [docs/RELEASE.md](docs/RELEASE.md)。
+
+### 从 0.5.0 或手改过的 profile 升级
+
+`dsh plugin add` 只换包，不动你自己的 patch 层。如果你曾经为了修「装完没有 preset」，往 `<DSH_HOME>/profiles/<name>/cordis.patch.yml` 里手写过 `preset-oh-my-dsh` 行，**升级后那行仍然生效**：层序是 bundle 在前、用户 patch 在后，同 id 的插入会整行替换（`this.options = options`，不合并）。结果就是旧插件清单、旧包名照旧，看起来像「升级了没变化」。
+
+把那整块删掉一次，再重启 profile：
+
+```yaml
+# 在 profile 的 cordis.patch.yml 里，删掉这一整块
+- insert:
+    - id: preset-oh-my-dsh
+      name: '@deepseek-ai/dsh-agent-preset'
+      config: { ... }
 ```
 
-安装器**非破坏性**：不删除 preset 目录，你本地加的 skill 会保留，被覆盖的本地改动会先备份成 `<name>.bak-<时间戳>`。重复运行安全可逆。
-
-然后在 DSH 里**新建会话时选择 "oh-my-dsh 编排"** preset（或把它设为 `agent-presets.default`）。详见 [docs/RELEASE.md](docs/RELEASE.md)。
+preset 的 id（`oh-my-dsh`）不变，之前选过它的记录仍然有效。删掉之后，包里那条声明是唯一的一条，下次开会话就生效。
 
 ## 怎么用（会话内）
 

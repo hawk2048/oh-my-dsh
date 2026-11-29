@@ -34,7 +34,7 @@ node --check commands/omd-commands.mjs
 # 2. 打一个本地 tarball，装进临时 profile，验证层与加载（tarball 只用于本地自测，不是用户安装方式）
 pnpm pack
 dsh plugin --profile omdtest add ./oh-my-dsh-<version>.tgz
-dsh --profile omdtest --dump-config   # 应看到 command-omd 与 skill-filesystem(customSkillDirs)
+dsh --profile omdtest --dump-config   # 应看到 command-omd、omd-skills（provider 名 omd）与 preset-oh-my-dsh
 dsh --profile omdtest                 # 应能启动、无 duplicate / provider 冲突
 dsh plugin --profile omdtest remove @hawk2048/oh-my-dsh
 ```
@@ -67,22 +67,15 @@ dsh plugin --profile web add github:hawk2048/oh-my-dsh
 dsh plugin --profile web add @hawk2048/oh-my-dsh
 ```
 
-装完后重启 profile，13 条 `/omd-*` 命令与 30 个 skill 即全局可用。
+装完后重启 profile，20 条 `/omd-*` 命令、37 个 skill 与「oh-my-dsh 编排」preset 即全局可用。
 
-**agent preset（可选，按会话选择，含 persona 与编排工具集）：**
-
-```sh
-# Windows
-.\install.ps1
-# macOS / Linux
-./install.sh
-```
+**agent preset 已包含在上面这条命令里**：preset 是 patch 里的 `preset-oh-my-dsh` 声明行，不再需要第二步。`install.ps1` / `install.sh` 仍会往 `$DSH_HOME/.agent-presets/oh-my-dsh` 复制一份，只对旧版 DSH（读目录的版本）和归档有意义；当前 DSH 不读那个目录，跑完也不会出现 preset。
 
 安装器是**非破坏性**的：它从不删除 preset 目录。你自己加的东西（例如本地写的 skill）升级后仍在；
 若某个随仓库发布的文件会覆盖你本地改过的同名文件（例如 `agent.cordis.yml` 里加了本地配置），
 会先备份成 `<name>.bak-<时间戳>` 再覆盖。重复运行安全可逆。脚本结束时会列出「保留了哪些不随仓库发布的文件」。
 
-或直接解压到 `$DSH_HOME/.agent-presets/oh-my-dsh/`。新建会话后在 preset 选择器里选「oh-my-dsh 编排」。
+不要把文件直接解压到 `$DSH_HOME/.agent-presets/oh-my-dsh/`：当前 DSH 不读那个目录，解压完 preset 选择器里也不会出现「oh-my-dsh 编排」。要走不走 pnpm 的离线分发，就用 `pnpm pack` 出的 `.tgz` 配 `dsh plugin --profile web add <tgz>`，preset 声明随包里的 `cordis.patch.yml` 一起生效。
 
 ## 登记到社区
 

@@ -85,5 +85,94 @@ check(
     .join('\n        ')
 );
 
-console.log(`\npreset-contract: ${failed === 0 ? 'ok' : `${failed} failed`} (${presetPath})`);
+// 4. The BUNDLE must declare the preset. A preset that exists only as
+//    `$DSH_HOME/.agent-presets/<id>/` is never loaded by current DSH (the
+//    directory held user presets before declaration rows), so a bundle that
+//    ships skills and commands without this row installs no preset at all —
+//    which is exactly the "market install, no preset, self-repair by hand"
+//    report this guard exists to prevent.
+const patchPath = join(repoRoot, 'cordis.patch.yml');
+const patchLines = readFileSync(patchPath, 'utf8').split(/\r?\n/);
+const patchCode = patchLines.filter((line) => !/^\s*#/.test(line) && line.trim() !== '');
+const codeHas = (pattern) => patchCode.some((line) => pattern.test(line));
+
+check('bundle patch declares a preset-oh-my-dsh row', codeHas(/^\s*-\s*id:\s*preset-oh-my-dsh\s*$/));
+check(
+  'the declaration mounts @deepseek-ai/dsh-agent-preset',
+  codeHas(/^\s*name:\s*'@deepseek-ai\/dsh-agent-preset'\s*$/)
+);
+check('the declaration carries id: oh-my-dsh', codeHas(/^\s*id:\s*oh-my-dsh\s*$/));
+check(
+  'the command producer is registered by package name',
+  codeHas(/^\s*name:\s*'@hawk2048\/oh-my-dsh\/commands'\s*$/),
+  "a relative './commands/...' resolves against the profile, not the package, and fails to import"
+);
+check(
+  'no plugin is named by a relative path',
+  !codeHas(/^\s*name:\s*'\.\.?\//),
+  'declaration baseUrl is the profile; relative names do not resolve from there'
+);
+check(
+  'no row names the removed workflow-worker-thread package',
+  !codeHas(/dsh-workflow-worker-thread/),
+  'the package was removed; workflow-ptc replaces it and the old name fails at activation'
+);
+check(
+  'command-omd is declared exactly once',
+  patchCode.filter((line) => /^\s*-\s*id:\s*command-omd\s*$/.test(line)).length === 1,
+  'the host row already registers /omd-*; a second producer inside the preset registers them twice'
+);
+check(
+  'the declared preset carries a non-trivial plugin list',
+  patchCode.filter((line) => /^\s{10,}-\s*id:\s*\S+/.test(line)).length > 10,
+  'the declaration inlines the composition; an empty or skeletal list produces an unusable session'
+);
+
+// 5. The bundle ships its skills through its OWN provider row rather than by
+//    overriding the shared `skill-filesystem` row. A patch carrying that row's
+//    id replaces its whole `config` (patches replace, they do not deep-merge),
+//    so an override erases whatever a user configured there — extra dirs,
+//    includeDefaultRoots, provider name, watch settings. A second provider under
+//    a distinct name is additive and leaves that row alone.
+check(
+  'bundle patch inserts its own omd-skills provider',
+  codeHas(/^ {4}-\s*id:\s*omd-skills\s*$/) && codeHas(/^ {8}providerName:\s*omd\s*$/),
+  'the provider needs its own id and a name distinct from the default filesystem provider'
+);
+check(
+  'the omd provider scans only the package skills/ dir',
+  codeHas(/^ {8}includeDefaultRoots:\s*false\s*$/) &&
+    codeHas(/new URL\('node_modules\/@hawk2048\/oh-my-dsh\/skills\/', baseUrl\)/),
+  'includeDefaultRoots must stay false, and the path must go through node_modules: at the bundle layer baseUrl is the profile, so a bare skills/ registers nothing'
+);
+check(
+  'bundle patch does not override the shared skill-filesystem row',
+  !codeHas(/^-\s*id:\s*skill-filesystem\s*$/),
+  'an override by id replaces that row config wholesale; users lose their own dirs and settings'
+);
+check(
+  'the declared preset still carries its own skill-filesystem row',
+  patchCode.filter((line) => /^ {10,}-\s*id:\s*skill-filesystem\s*$/.test(line)).length === 1,
+  'the preset owns local discovery inside its own layer; that row must not travel to the host'
+);
+
+// 6. The persona is duplicated into the declaration, so the prompt-variable
+//    rule has to hold there too.
+const patchOffenders = [];
+for (let i = 0; i < patchLines.length; i++) {
+  const line = patchLines[i];
+  if (/^\s*#/.test(line)) continue;
+  for (const match of line.matchAll(/\{\{([^{}]*)\}\}/g)) {
+    if (!REGISTERED_VARIABLES.has(match[1])) patchOffenders.push(`line ${i + 1}: {{${match[1]}}}`);
+  }
+}
+check(
+  'bundle patch references only registered prompt variables',
+  patchOffenders.length === 0,
+  patchOffenders.join('\n        ')
+);
+
+console.log(
+  `\npreset-contract: ${failed === 0 ? 'ok' : `${failed} failed`} (${presetPath}, ${patchPath})`
+);
 process.exit(failed === 0 ? 0 : 1);

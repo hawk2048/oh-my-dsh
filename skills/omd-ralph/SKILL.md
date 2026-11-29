@@ -51,6 +51,12 @@ ralph(objective, { maxRounds })
 - Ralph 强调**不许静默半成品**；Autopilot 强调**单领导持续到底**。两者常叠加。
 - Ralph 的 verify/fix 循环，本质是把 `plan→execute→review→verify` 里的 `verify` 阶段反复执行到全绿。
 
+## 每轮的固定动作
+
+- 开跑前过一遍风险检查：影响面、不可逆动作、怎么算过；结论写进 RALPH.md。
+- 每轮只让一个地方跑验证并产出差异，别让两份结果打架。
+- 每轮收尾核一次 token 用量，超预算就停，把剩余差距写进报告再退出。
+
 ## 收尾：HUD
 
 每轮 verify/fix 后按 `omd-hud` 输出仪表盘：轮次、通过/缺陷计数、fix loop 次数。让"还剩几个缺陷"始终可见。

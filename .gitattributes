@@ -1,3 +1,7 @@
+# Normalize line endings on commit: the repository stores LF, and an editor that
+# writes CRLF must not turn a four-line edit into a whole-file diff.
+* text=auto
+
 # Shell entry points keep LF on every checkout: a CRLF install.sh or test script
 # dies under sh/dash with "set: Illegal option -".
 *.sh text eol=lf

@@ -1,5 +1,49 @@
 # 变更记录
 
+## 0.5.5 — 2026-11-28
+
+内容与 0.5.4 相同，重发一次。0.5.4 上传中断，registry 上只有版本元数据、没有 tarball，装不上（`ERR_PNPM_FETCH_404 ... oh-my-dsh-0.5.4.tgz`）。该版本号撤不下来（撤版需要 2FA），所以改用 0.5.5。
+
+- 技能路径修正：`new URL('node_modules/@hawk2048/oh-my-dsh/skills/', baseUrl)`。bundle 层的 `baseUrl` 是 profile 目录，裸 `skills/` 指向 `<profile>/skills`，provider 实际注册 0 个技能。
+- `omd-doctor` 第 5 条：`<DSH_HOME>/skills/omd-*` 旧副本优先级更高，会遮蔽包内技能，需要挪走。
+
+## 0.5.4 — 2026-11-28（发布损坏，勿用）
+
+修「技能一直是旧的 / 新技能不出现」——bundle patch 里的技能路径指错了目录。
+
+- **路径修正**：`omd-skills` 的 `customSkillDirs` 原来写 `new URL('skills/', baseUrl)`。bundle 层的 `baseUrl` 是 **profile 目录**，不是包目录，所以它指向 `<profile>/skills/`（不存在），这个 provider 实际注册了 0 个技能。改成 `new URL('node_modules/@hawk2048/oh-my-dsh/skills/', baseUrl)`。
+- **为什么以前看不出来**：旧安装脚本往 `<DSH_HOME>/skills/` 复制过一份 `omd-*`，用户级目录优先级高于包内目录，加载的一直是那份旧副本（本机是 9–10 月的文件），所以「升级没变化」被掩盖了。
+- **`omd-doctor` 加第 5 条检测**：`<DSH_HOME>/skills/omd-*` 存在旧副本时提示挪走，否则包内技能永远被遮蔽。
+- **测试**：`preset-contract` 的路径断言改成必须包含 `node_modules/@hawk2048/oh-my-dsh/skills/`，防止再退回裸 `skills/`。
+
+## 0.5.3 — 2026-11-28
+
+补升级路径：手写过 preset 声明的人，升级后看不到变化。
+
+- **`omd-doctor` 加一条检测**：读 profile 的 `cordis.patch.yml`，出现 `- id: preset-oh-my-dsh` 插入行就是它在生效，不是包里的新版——层序是 bundle 在前、用户 patch 在后，同 id 整行替换。症状是「升级了没变化」或仍报 `Unknown agent preset`；处理是删掉那一整块。
+- **README / README.zh 加「从 0.5.0 或手改过的 profile 升级」**：写清 `dsh plugin add` 只换包、不动用户 patch 层，并给出要删除的块与「preset id 不变、选择保留」。
+- 起因见 [0.5.2](#052--2026-11-28)：改掉覆盖 `skill-filesystem` 之后，仍然存在用户手写行遮蔽 bundle 声明这条路。
+
+## 0.5.2 — 2026-11-28
+
+装包不再碰用户已有的那行配置；补两条执行纪律。
+
+- **`skill-filesystem` 覆盖改成独立 provider**：带 id 的补丁会整行替换 `config`，用户自己写的 `customSkillDirs`、`includeDefaultRoots`、`providerName`、watch 参数会在装包时被覆盖。现在插一条 `omd-skills`（`providerName: omd`、`includeDefaultRoots: false`、`watch: false`），宿主那一行一个字都不动。技能注册表按 provider 名索引，不同名相加，重名才报错。
+- **开跑前检查**：`omd-execute` 加「影响面 / 不可逆动作 / 怎么算过」三条；`omd-ralph` 加每轮固定动作——风险检查、单一验证执行者、预算核对。
+- **收尾预算核对**：`execute` 收尾读一次本轮 token 用量，超过约定就停下，写清做到哪、还差什么；超出的部分不算完成。
+- **测试**：`tests/preset-contract.test.mjs` 增 4 条断言——`omd-skills` 行存在、只扫包内目录、不覆盖共享的 `skill-filesystem` 行、preset 仍保留自己那行。
+- **文档**：`docs/ARCHITECTURE.md` 说明 bundle 形态为什么不能覆盖共享行；`omd-doctor` 与 `docs/RELEASE.md` 的检查项改成看 `omd-skills`。
+
+## 0.5.1 — 2026-11-27
+
+修「市场装完没有 preset，得在本机自己修」——preset 改成随 bundle 一起声明。
+
+- **`cordis.patch.yml` 里新增 `preset-oh-my-dsh` 声明行**：`@deepseek-ai/dsh-agent-preset` + 内联 `plugins`。一次 `dsh plugin add` 同时拿到 `/omd-*` 命令、37 个 skill 和可在「新建会话」里选择的 preset，不再需要第二步。
+- **preset 内不含 `command-omd`**：host 层那行已经注册同一批命令名，preset 里再来一个 producer 会重复注册。preset 的 `skill-filesystem` 也不带 `customSkillDirs`——host 层的 override 已经把本包的 `skills/` 加进去了，重复声明只会在目录里出现两份。
+- **修掉三处会挂的写法**：`workflow-worker-thread`（包已从 DSH 删除）改成 `workflow-ptc`；`./commands/omd-commands.mjs` 改成包名 `@hawk2048/oh-my-dsh/commands`（相对名按 profile 解析，导入时报 `never started`）；`skills/` 改成 `node_modules/@hawk2048/oh-my-dsh/skills/`（preset 声明的 `baseUrl` 是 profile，不是预设目录）。
+- **`.agent-presets/<id>/` 目录路线作废**：现在的 DSH 不读这个目录，`install.ps1` / `install.sh` 只作为旧版本与归档用途保留；README 的安装说明改成「一条命令、含 preset」。
+- **`tests/preset-contract.test.mjs` 扩测**：同时守 `agent.cordis.yml` 与 `cordis.patch.yml` 的声明——preset 行存在、插件名来自包、没有已删的 `workflow-worker-thread`、没有 `./` 开头的相对名。
+
 ## 0.5.0 — 2026-11-22
 
 修复「技能装了但调用时想不起来」——触发入口补齐。

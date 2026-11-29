@@ -1,11 +1,19 @@
 # The `oh-my-dsh` agent preset: the standard coding agent, plus an
 # orchestration vocabulary layered over DSH's native primitives.
 #
+# This file is the composition SOURCE. The live declaration is the
+# `preset-oh-my-dsh` row in `cordis.patch.yml`, which the bundle installs; a bare
+# `$DSH_HOME/.agent-presets/<id>/` directory is not read by current DSH (it only
+# held user presets before declaration rows existed), so copying this file there
+# changes nothing on a current install.
+#
 # It is a copy of `standard` with two changes:
 #   1. a persona that names the oh-my-dsh orchestration modes, and
-#   2. `skill-filesystem` configured to bundle the omd-* skills that travel
-#      with this preset (resolved via `baseUrl`, so the root follows wherever
-#      the preset is installed).
+#   2. `skill-filesystem` pointing at the omd-* skills shipped by this package.
+#
+# Program names resolve from installed packages, never from a preset directory:
+# a declaration's `baseUrl` is the profile, so `./commands/...` fails to import
+# ("never started") and a preset-relative `skills/` root contributes nothing.
 #
 # Everything else — tools, groups, realms, compaction, plan mode — is the
 # `standard` composition unchanged. The orchestration is SKILLS, not new
@@ -113,15 +121,17 @@
 # The skill REGISTRY lives in the host composition and is layered per scope:
 # these rows register into THIS preset's layer of it, so they need no realm.
 # `skill-filesystem` contributes local-root discovery for agents on this preset,
-# plus the omd-* orchestration skills bundled in this preset's own `skills/`
-# directory (`baseUrl` is the preset's directory, so the root follows the
-# install). `tool-skill` gives the catalog and loader; the merged catalog also
-# carries whatever the deployment registered globally (repository plugins).
+# plus the omd-* orchestration skills shipped inside this package. The path is
+# resolved from the PROFILE, where pnpm links the installed package, so it stays
+# correct for npm and git installs alike; a preset-relative `skills/` would
+# resolve against the profile too and point at nothing. `tool-skill` gives the
+# catalog and loader; the merged catalog also carries whatever the deployment
+# registered globally (repository plugins).
 - id: skill-filesystem
   name: '@deepseek-ai/dsh-skill-filesystem'
   config:
     customSkillDirs:
-      - !!js "process.getBuiltinModule('node:url').fileURLToPath(new URL('skills/', baseUrl))"
+      - !!js "process.getBuiltinModule('node:url').fileURLToPath(new URL('node_modules/@hawk2048/oh-my-dsh/skills/', baseUrl))"
 
 - id: tool-skill
   name: '@deepseek-ai/dsh-tool-skill'
@@ -136,12 +146,13 @@
 
 # oh-my-dsh slash commands (/omd-plan /omd-execute /omd-review /omd-verify
 # /omd-team /omd-autopilot /omd-ralph /omd-deep-interview /omd-ralplan
-# /omd-research /omd-autoresearch /omd-ultragoal /omd-pyramid): a preset-shipped ESM producer
-# — the relative `name` resolves against the preset's own directory. Each handler
-# submits a user message that steers the model into the matching omd-* skill,
-# then returns a direct UI acknowledgement.
+# /omd-research /omd-autoresearch /omd-ultragoal /omd-pyramid): the ESM producer
+# this package exports as `./commands`. Each handler submits a user message that
+# steers the model into the matching omd-* skill, then returns a direct UI
+# acknowledgement. Named by package, not `./commands/omd-commands.mjs`: a
+# relative name resolves against the profile and fails to import there.
 - id: command-omd
-  name: './commands/omd-commands.mjs'
+  name: '@hawk2048/oh-my-dsh/commands'
 
 - id: tool-goal
   name: '@deepseek-ai/dsh-tool-goal'
@@ -267,8 +278,11 @@
         backgroundMode: one-shot
         maxDepth: provider-managed
 
-    - id: workflow-worker-thread
-      name: '@deepseek-ai/dsh-workflow-worker-thread'
+    # `@deepseek-ai/dsh-workflow-worker-thread` was removed from DSH; the
+    # current package is `workflow-ptc`, and a row naming the old one fails at
+    # activation (`Missing services` / unresolved package).
+    - id: workflow-ptc
+      name: '@deepseek-ai/dsh-workflow-ptc'
       config:
         provider: spawn
 

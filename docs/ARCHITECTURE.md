@@ -10,9 +10,9 @@ DSH 的能力 = `cordis.yml` 里的插件行。两个平面：
 oh-my-dsh **不发布任何服务**，也不引入宿主运行时。它只做两件事：
 
 1. **persona**（`dsh-persona` 行）告诉代理存在这套编排词汇；
-2. **skill 打包**（`skill-filesystem` 行的 `customSkillDirs`）把 30 个 `omd-*` skill 挂进该 preset 的 skill 目录层。
+2. **skill 打包**（一个 `@deepseek-ai/dsh-skill-filesystem` 行的 `customSkillDirs`）把 37 个 `omd-*` skill 挂进 skill 目录层。
 
-所以整件事是一个 agent preset，而不是宿主改动或动态插件。这是它"零运行时风险"的根本原因。
+所以编排能力本身是一个 agent preset，而不是宿主改动或动态插件。这是它"零运行时风险"的根本原因。分发侧多一层：`cordis.patch.yml` 在 host 层插入命令生产者（`/omd-*` 对所有会话可见）、在 host 层**插一条自己的 skill provider**（id `omd-skills`，provider 名 `omd`）、并**声明**这个 preset——preset 必须由声明行注册，`$DSH_HOME/.agent-presets/<id>/` 目录当前 DSH 不读。
 
 ## skill 如何随 preset 打包
 
@@ -29,6 +29,20 @@ oh-my-dsh **不发布任何服务**，也不引入宿主运行时。它只做两
 - `baseUrl` 是 Loader 上下文中**该 preset 自己的目录**，所以 `skills/` 永远解析到 preset 安装处的 `skills/` 目录。
 - 这与 DSH 自带 `cordis` preset 打包 `editing-cordis-compositions` 的方式**完全一致**（已证明可用的模板）。
 - skill 注册表分层：该 preset 的 `skill-filesystem` 只往**本 preset 那一层**注册，无需 isolate realm；代理的合并目录仍包含部署全局注册的 skill（仓库插件）。
+
+bundle 形态不能照抄这段。补丁里带 `skill-filesystem` 的 id 会**整行替换**那一项的 `config`（补丁是替换，不做深合并），用户自己写的 `customSkillDirs`、`includeDefaultRoots`、`providerName`、watch 参数会在装包时被覆盖。所以 `cordis.patch.yml` 改成插一条**独立 provider**：
+
+```yaml
+- id: omd-skills
+  name: '@deepseek-ai/dsh-skill-filesystem'
+  config:
+    providerName: omd              # 与默认的 filesystem 不同名，才能共存
+    includeDefaultRoots: false     # 只扫包内，默认根交给用户自己的那一行
+    customSkillDirs: [<包内>/skills/]
+    watch: false                   # 包内只读
+```
+
+skill 注册表按 provider 名索引，重名才报错，不同名是相加。代价是多一个 provider 实例；换来的是宿主那一行一个字都不动。
 
 ## 编排模式 → 原生原语映射
 
@@ -77,9 +91,9 @@ OMC 的 HUD 是 CLI 状态栏。DSH 是 Web GUI，且已有 `genui` skill 渲染
 
 `/omd-plan` `/omd-execute` `/omd-review` `/omd-verify` `/omd-team` `/omd-autopilot` `/omd-ralph` `/omd-deep-interview` `/omd-ralplan` `/omd-research` `/omd-autoresearch` `/omd-ultragoal` `/omd-pyramid` 由 `commands/omd-commands.mjs` 提供，是一个随 preset 打包的 ESM 插件：
 
-这 13 条之外，其余 17 个 skill（`hud`、`tdd`、`deepsearch`、`deep-analyze`、`ultrathink`、`ai-slop-cleaner`、`doctor`、`debug`、`release`、`remember`、`cancel`、`minimal-code-discipline`、`external-context`、`visual-verdict`、`skillify`、`wiki`、`help`）是**纯自然语言触发的 skill**（无斜杠命令），靠 skill 的 `description` 写清触发词，由模型自动加载。
+这 20 条之外，其余 17 个 skill（`hud`、`tdd`、`deepsearch`、`deep-analyze`、`ultrathink`、`ai-slop-cleaner`、`doctor`、`debug`、`release`、`remember`、`cancel`、`minimal-code-discipline`、`external-context`、`visual-verdict`、`skillify`、`wiki`、`help`）是**纯自然语言触发的 skill**（无斜杠命令），靠 skill 的 `description` 写清触发词，由模型自动加载。
 
-- 组合里用**相对路径**引用：`name: './commands/omd-commands.mjs'`。Loader 的 `classifyRowSpecifier` 把 `.` 前缀归类为 `preset`，按 preset 自身目录（`baseUrl`）解析——所以命令生产者随 preset 走，装到哪都找得到。
+- 组合里用**包名**引用：`name: '@hawk2048/oh-my-dsh/commands'`。声明式 preset 的 `baseUrl` 是 **profile 目录**，不是预设目录，`'./commands/omd-commands.mjs'` 会在 profile 下找不到模块（日志里的 `command-omd (...): never started` 就是这么来的）。包名由 profile 的 `node_modules` 解析，npm 与 git 两种装法都成立。
 - 插件 `inject: ['commands']`，复用 DSH 自带的命令注册表（与内置 `/goal` 的 `command-goal` 同一机制），**不引入新服务**。
 - 每个命令的 handler 把任务作为一条用户消息提交给模型（`invocation.agent.followup({ role:'user', source:{kind:'user'}, content:[{type:'text',text}], id })`，语义 = `send(message, "next-turn", true)`，即唤醒模型进入下一轮），再返回一条直接 UI 确认（不进入模型请求）。
 - **刻意不 import** `createUserMessage`：本地 preset 目录无法走 node_modules 向上解析到 harness 的 `@deepseek-ai/dsh-llm`（overlay 解析器只覆盖 profile/loader 入口模块），因此手工构造等价的 UserMessage（role/source/content/id 四个字段与 `createUserMessage` 产出一致）。
@@ -96,6 +110,6 @@ OMC 的 HUD 是 CLI 状态栏。DSH 是 Web GUI，且已有 `genui` skill 渲染
 | 位置 | standard | oh-my-dsh |
 |------|----------|-----------|
 | `persona` 文本 | 一行身份 | 身份 + 编排词汇说明 |
-| `skill-filesystem` | 无 config（默认本地发现） | `customSkillDirs` 指向 preset 的 `skills/` |
-| `command-omd` | （不存在） | 相对路径挂载 `./commands/omd-commands.mjs`，注册 13 条斜杠命令 |
+| `omd-skills` | （不存在） | host 层单独一条 skill provider：`providerName: omd`、`includeDefaultRoots: false`、`customSkillDirs` 指向包内 `skills/`；preset 自己那行 `skill-filesystem` 不带 config |
+| `command-omd` | （不存在） | 包名挂载 `@hawk2048/oh-my-dsh/commands`，注册 20 条斜杠命令；host 层一行、preset 内不再重复 |
 | 其余全部行 | — | **逐字节一致** |
