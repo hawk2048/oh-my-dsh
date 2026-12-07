@@ -35,7 +35,7 @@ Restart the profile, type `/omd` to see command candidates, or use natural langu
 ## Why oh-my-dsh
 
 - **Zero configuration** — one `dsh plugin add` installs everything; the bundle self-registers, no setup wizard.
-- **Team-first orchestration** — Team is the canonical staged pipeline (`team-plan → team-prd → team-exec → team-verify → team-fix`), built on DSH's native `workflow`.
+- **Team-first orchestration** — the default path is DSH's native shared task board (`team_task_*`: write scopes, dependencies, revision-checked CAS claiming) with subagents sharing one workspace; when the board is unavailable it falls back to the canonical staged pipeline (`team-plan → team-prd → team-exec → team-verify → team-fix`) on DSH's native `workflow`.
 - **Natural language interface** — describe what you want; the 38 `omd-*` skills auto-load, nothing to memorize.
 - **Automatic parallelization** — complex tasks fan out across parallel `subagent`s.
 - **Persistent execution** — Ralph / Autopilot / Ultragoal keep going until verified complete (native `ralph` loops + `goal` cross-turn objectives).
@@ -53,7 +53,7 @@ Aligned to OMC **v5.3.0** (the `plan → execute → review → verify` pipeline
 | Execute | [`omd-execute`](skills/omd-execute/SKILL.md) | parallel `subagent` + `todo_write` |
 | Review | [`omd-review`](skills/omd-review/SKILL.md) | `subagent_fork` independent review |
 | Verify | [`omd-verify`](skills/omd-verify/SKILL.md) | `pwsh`/`bash` tests + `subagent` re-check |
-| Team | [`omd-team`](skills/omd-team/SKILL.md) | `workflow` + `subagent` |
+| Team | [`omd-team`](skills/omd-team/SKILL.md) | native `team_task_*` board; `workflow` + `subagent` fallback |
 | Autopilot | [`omd-autopilot`](skills/omd-autopilot/SKILL.md) | `goal` + `todo` + `subagent` |
 | Ralph | [`omd-ralph`](skills/omd-ralph/SKILL.md) | `ralph` + `goal` verify loop |
 | Deep Interview | [`omd-deep-interview`](skills/omd-deep-interview/SKILL.md) | `ask_user_question` |

@@ -35,7 +35,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 ## 为什么用 oh-my-dsh
 
 - **零配置**——一条 `dsh plugin add` 装好全部；bundle 自注册，无需安装向导。
-- **Team 优先编排**——Team 是标准分阶段流水线（`team-plan → team-prd → team-exec → team-verify → team-fix`），构建在 DSH 原生 `workflow` 上。
+- **Team 优先编排**——默认走 DSH 原生的共享任务板（`team_task_*`：写作用域、依赖关系、带 revision 的 CAS 认领），子代理共享同一工作区并行干活；没有任务板时退回标准五阶段流水线（`team-plan → team-prd → team-exec → team-verify → team-fix`），构建在 DSH 原生 `workflow` 上。
 - **自然语言交互**——说清需求即可，38 个 `omd-*` skill 自动加载，无需记命令。
 - **自动并行**——复杂任务扇出到并行 `subagent`。
 - **持久执行**——Ralph / Autopilot / Ultragoal 不达验证完成不罢休（原生 `ralph` 循环 + `goal` 跨轮目标）。
@@ -53,7 +53,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 | Execute（执行） | [`omd-execute`](skills/omd-execute/SKILL.md) | `subagent` 并行 + `todo_write` |
 | Review（评审） | [`omd-review`](skills/omd-review/SKILL.md) | `subagent_fork` 独立评审 |
 | Verify（验证） | [`omd-verify`](skills/omd-verify/SKILL.md) | `pwsh`/`bash` 测试 + `subagent` 复核 |
-| Team（分阶段流水线） | [`omd-team`](skills/omd-team/SKILL.md) | `workflow` + `subagent` |
+| Team（多智能体编排） | [`omd-team`](skills/omd-team/SKILL.md) | 原生 `team_task_*` 任务板；回退 `workflow` + `subagent` |
 | Autopilot（自动驾驶） | [`omd-autopilot`](skills/omd-autopilot/SKILL.md) | `goal` + `todo` + `subagent` |
 | Ralph（持久验证循环） | [`omd-ralph`](skills/omd-ralph/SKILL.md) | `ralph` + `goal` 验证循环 |
 | Deep Interview（需求澄清） | [`omd-deep-interview`](skills/omd-deep-interview/SKILL.md) | `ask_user_question` |
