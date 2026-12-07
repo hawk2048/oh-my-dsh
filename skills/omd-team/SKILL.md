@@ -1,11 +1,11 @@
 ---
 name: omd-team
-description: "团队多智能体编排：运行分阶段流水线（team-plan → team-prd → team-exec → team-verify → team-fix 循环），以 DSH workflow 脚本 + 子代理扇出实现。需要团队编排、多智能体流水线或跨子系统特性时使用；触发词：team / 团队 / 多智能体流水线。"
+description: "团队多智能体编排：优先用 DSH 原生共享任务板（team_task_*）带一班子代理并行做完，任务板不可用时退回 workflow 脚本分阶段流水线（team-plan → team-prd → team-exec → team-verify → team-fix）。需要团队编排、多智能体流水线或跨子系统特性时使用；触发词：team / 团队 / 多智能体流水线。"
 ---
 
-# oh-my-dsh · Team 分阶段流水线
+# oh-my-dsh · Team 多智能体编排
 
-把一个大任务拆成五个阶段的流水线，每个阶段由专门的子代理负责，阶段之间像流水线一样传递产物。对应 OMC 的 Team 模式。
+把一个大任务拆成可并行的活，派一班子代理共享同一个工作区做完。有两种驱动方式：**原生共享任务板**（默认）和 **workflow 脚本流水线**（任务板不可用时）。对应 OMC 的 Team 模式。
 
 ## 何时用
 
@@ -13,7 +13,39 @@ description: "团队多智能体编排：运行分阶段流水线（team-plan �
 - 用户说"团队""team""多智能体""流水线""pipeline"。
 - 任务有清晰的阶段依赖：先规划，再出规格，再实现，再验证，再修复。
 
-## 五阶段模型
+## 先判断用哪条路
+
+看本会话有没有 `team_task_create` 这个工具：
+
+- **有** → 走路线 A，原生任务板。这是 DSH 0.2.3 起的默认路径，子代理共享同一工作区、任务带认领与依赖，不会出现"两个子代理改同一个文件"。
+- **没有** → 走路线 B，`workflow` 脚本。Team 模式未开（可在 GUI 里打开），或老版本框架没有这套原语。
+
+## 路线 A：原生共享任务板
+
+四个工具：`team_task_create` / `team_task_list` / `team_task_get` / `team_task_update`。
+
+子代理共享**同一个工作区和文件系统**，改动立刻互相可见。所以拆活的铁律是**写作用域互不重叠**：每个任务在 `write_scopes` 里写下它要改的文件或目录，重叠时 `team_task_list` 会报警告。这个警告是提醒，不是锁。
+
+```
+1. 拆任务：team_task_create(subject, description, write_scopes, blocked_by?)
+2. 派代理：subagent 起子代理，名字立刻用 list_agents 拿到
+3. 认领：子代理 team_task_list(ready=true) → team_task_get → team_task_update(action='claim', expected_revision)
+4. 执行：改代码，跑自己的验证
+5. 完成：team_task_update(action='complete', expected_revision)
+```
+
+纪律：
+
+- **先建板再派人**。任务没上板就派代理，等于让它们各自猜范围。
+- **认领必须带 `expected_revision`**。这是 CAS 前置条件，读到的 revision 过期就重读，别硬改。
+- **`blocked_by` 表达顺序**，不要靠"我晚点再派"。被依赖的任务没完成时，`ready` 为 false，子代理不会抢。
+- **任务板不会唤醒代理**。改任务状态不发消息、不启动空闲代理；要让谁动，就 `send_message`。
+- **收尾等齐**。根代理必须等所有必需的队友结束再给最终答复。
+- 你用 `subagent` / `subagent_fork` / `list_agents` 返回的名字作为 `owner` 来指派或筛选任务。
+
+## 路线 B：workflow 脚本流水线
+
+任务板用不了时（Team 模式没开、或框架没有这套原语），回到五阶段流水线：
 
 ```
 team-plan → team-prd → team-exec → team-verify → team-fix (loop)
@@ -27,7 +59,7 @@ team-plan → team-prd → team-exec → team-verify → team-fix (loop)
 | verify | 测试、评审、与验收标准逐条对照 | 验证代理 |
 | fix | 修复验证发现的缺陷，循环直到全绿 | 修复代理 |
 
-## 用 workflow 工具驱动
+## 用 workflow 工具驱动（路线 B 的实现）
 
 `workflow` 是团队流水线的首选载体：一个 JS 脚本编排多个子代理，支持 `pipeline`（无阶段屏障的流水线）和 `parallel`（屏障）。每个阶段用一个子代理，产物用结构化 JSON 在阶段间传递。
 
@@ -91,6 +123,10 @@ return { plan, prd, results, final: fixing };
 
 ## 反模式
 
+- 有任务板却仍用 workflow 脚本：白丢认领、依赖和写作用域冲突检测。
+- 建了任务板却不写 `write_scopes`：两个子代理改同一个文件，冲突只能事后发现。
+- 把 `expected_revision` 当成可选：不带它就没法做 CAS，并发改同一条任务会静默覆盖。
+- 改完任务状态就以为队友会动：任务板不发消息，要动就 `send_message`。
 - 别把 plan 和 prd 合并成一个代理：plan 管"拆什么"，prd 管"怎么做对"。
 - exec 之间如果有依赖，用 `pipeline` 传前序产物，而不是让它们各自重读仓库。
 - fix loop 必须有上限和"全绿"判据，否则无限循环。

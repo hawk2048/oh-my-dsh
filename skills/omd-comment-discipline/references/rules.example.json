@@ -1,0 +1,135 @@
+{
+  "_readme": [
+    "注释规范检查器的规则模板。它只描述「怎么查」，不解释「为什么」——条文在仓库的规范文件里。",
+    "复制到目标仓库的 .omd/comments.json（或任意路径，用 --rules 指定），再按项目规范改四个地方：",
+    "  1. standard / ruleRefs：把每条规则挂到项目条文编号（评审时 issue 要能引用条文）；",
+    "  2. wording.bannedWords / bannedChars：抄规范里的禁用词与禁用符号表；",
+    "  3. process-narrative.words：抄规范里「过程事实不进代码」的判定词；",
+    "  4. includeExtensions / excludeDirs / excludeGlobs：限定到本仓库真正要管的目录。",
+    "规则默认 severity：error 计入退出码，warn 只报告。存量多时先把存量规则降成 warn，只对 --diff 的新增行卡 error。"
+  ],
+  "version": 1,
+  "project": "example-project",
+  "standard": "docs/注释规范.md",
+  "ruleRefs": {
+    "date-stamp": [
+      "CMT-01"
+    ],
+    "author-tag": [
+      "CMT-01"
+    ],
+    "dead-code": [
+      "CMT-01"
+    ],
+    "decoration": [
+      "CMT-01"
+    ],
+    "orphan-todo": [
+      "CMT-01"
+    ],
+    "wording": [
+      "CMT-02"
+    ],
+    "process-narrative": [
+      "CMT-03"
+    ],
+    "param-contract": [
+      "CMT-04"
+    ]
+  },
+  "includeExtensions": [
+    ".h",
+    ".hpp",
+    ".cpp",
+    ".qml"
+  ],
+  "excludeDirs": [
+    ".git",
+    "node_modules",
+    "build",
+    "build-*",
+    "dist",
+    "out",
+    "vendor",
+    "third_party",
+    "3rdparty",
+    "external",
+    "generated",
+    "gen"
+  ],
+  "excludeGlobs": [
+    "**/gen/**",
+    "**/gen.*/**",
+    "**/generated/**",
+    "**/proto/**"
+  ],
+  "rules": {
+    "date-stamp": {
+      "severity": "error"
+    },
+    "author-tag": {
+      "severity": "error",
+      "allow": [
+        "@version"
+      ]
+    },
+    "dead-code": {
+      "severity": "error"
+    },
+    "decoration": {
+      "severity": "error"
+    },
+    "orphan-todo": {
+      "severity": "warn"
+    },
+    "wording": {
+      "severity": "warn",
+      "bannedWords": [
+        "判据"
+      ],
+      "bannedChars": [
+        "「",
+        "」",
+        "§",
+        "※",
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤",
+        "⑥",
+        "⑦",
+        "⑧",
+        "⑨",
+        "⑩",
+        "★",
+        "▲",
+        "■",
+        "●",
+        "⇒",
+        "⇔",
+        "→",
+        "←",
+        "↑",
+        "↓"
+      ]
+    },
+    "process-narrative": {
+      "severity": "warn",
+      "words": [
+        "实测",
+        "踩坑",
+        "翻车",
+        "白跑",
+        "根因是",
+        "用户要求",
+        "用户裁定",
+        "按原话",
+        "验收"
+      ]
+    },
+    "param-contract": {
+      "severity": "error"
+    }
+  }
+}

@@ -127,19 +127,19 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 | 机制 | 来源 | 采纳 | 落在哪 |
 |---|---|---|---|
 | 篇幅档位（brief/standard/comprehensive）| industry-research、deep-research-plus | ✅ | SKILL.md 第 0 步 |
-| 证据编号 + 来源分级 + 去重 + 时效 | research-copilot、industry-research | ✅ | `report-rules.md` §1–3 |
-| 反证四段式 + 诚实空手离场 | huashu-report、industry-research | ✅ | `report-rules.md` §4 |
-| 承重引用开页核对 | deep-research-plus | ✅ | `report-rules.md` §3 |
-| 六章骨架 + 缺章不合格 | deep-research-plus | ✅ | `report-rules.md` §5 |
-| 大纲必须含反方条目，否则拦下 | deep-research-plus | ✅ | `SKILL.md` 第 3 步结构闸 + `report-rules.md` §4 |
+| 证据编号 + 来源分级 + 去重 + 时效 | research-copilot、industry-research | ✅ | `report-rules.md` 第 1–3 节 |
+| 反证四段式 + 诚实空手离场 | huashu-report、industry-research | ✅ | `report-rules.md` 第 4 节 |
+| 承重引用开页核对 | deep-research-plus | ✅ | `report-rules.md` 第 3 节 |
+| 六章骨架 + 缺章不合格 | deep-research-plus | ✅ | `report-rules.md` 第 5 节 |
+| 大纲必须含反方条目，否则拦下 | deep-research-plus | ✅ | `SKILL.md` 第 3 步结构闸 + `report-rules.md` 第 4 节 |
 | 来源数下限按档位定 | deep-research-plus、research-copilot | ✅ | `SKILL.md` 第 0 步（brief 3 / standard 6 / comprehensive 12） |
 | 补「机制层 + 文献定位层」治太干 | huashu-report | ✅ | `rubric.md` D2 与 `SKILL.md` 报告硬规则 |
-| 百分比必须带分母 N | huashu-report | ✅ | `report-rules.md` §3、§6；`rubric.md` D1 |
-| 引用即硬字段（URL+日期+类型，裸域名不算） | deep-research-plus | ✅ | `report-rules.md` §1 证据表字段 |
-| 单源 / 社区来源显式标注 | deep-research-plus、research-copilot | ✅ | `report-rules.md` §3 缺口标注 |
+| 百分比必须带分母 N | huashu-report | ✅ | `report-rules.md` 第 3 节、第 6 节；`rubric.md` D1 |
+| 引用即硬字段（URL+日期+类型，裸域名不算） | deep-research-plus | ✅ | `report-rules.md` 第 1 节 证据表字段 |
+| 单源 / 社区来源显式标注 | deep-research-plus、research-copilot | ✅ | `report-rules.md` 第 3 节 缺口标注 |
 | 标题层级（一级下不跳三级、少用四级） | ruanyf | ✅ | `report_lint.py` 标题跳级判死 + `report-style.md` 排版表 |
-| 删除判据 + 附录 ≤10% | huashu-report | ✅ | `report-rules.md` §6 |
-| 图表标题写结论 + 数据源行 | huashu-report | ✅ | `report-rules.md` §6 |
+| 删除判据 + 附录 ≤10% | huashu-report | ✅ | `report-rules.md` 第 6 节 |
+| 图表标题写结论 + 数据源行 | huashu-report | ✅ | `report-rules.md` 第 6 节 |
 | 分级处置（强信号即改 / 弱信号凑够 / 只报警）| blader/humanizer、shuorenhua | ✅ | `report-style.md` 分级处置 |
 | 对偶句密度判死 + 豁免额度 | shuorenhua、ruanyf | ✅ | `report-style.md` T1-1 |
 | 句长/段长/破折号硬阈值 | ruanyf、shuorenhua | ✅ | `report_lint.py` |

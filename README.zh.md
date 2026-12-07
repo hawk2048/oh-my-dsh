@@ -7,13 +7,13 @@
 
 **面向 DeepSeek Harness (DSH) 的多智能体编排层** —— 把 [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) 的编排模式，映射到 DSH 原生原语（`workflow` / `subagent` / `ralph` / `goal`）之上。
 
-> 两种触发方式：**自然语言**（37 个随包安装的编排 skill，代理自动加载）+ **斜杠命令**（20 条，敲 `/omd` 即弹出候选）。启动一次会话，编排能力就位。
+> 两种触发方式：**自然语言**（38 个随包安装的编排 skill，代理自动加载）+ **斜杠命令**（20 条，敲 `/omd` 即弹出候选）。启动一次会话，编排能力就位。
 
 [English](README.md) | 中文
 
 ## 快速开始
 
-一条命令装好全部 37 个 skill + 20 条 `/omd-*` 命令 +「oh-my-dsh 编排」preset（等价 OMC 的插件市场安装）：
+一条命令装好全部 38 个 skill + 20 条 `/omd-*` 命令 +「oh-my-dsh 编排」preset（等价 OMC 的插件市场安装）：
 
 ```sh
 dsh plugin --profile web add github:hawk2048/oh-my-dsh
@@ -36,7 +36,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 
 - **零配置**——一条 `dsh plugin add` 装好全部；bundle 自注册，无需安装向导。
 - **Team 优先编排**——Team 是标准分阶段流水线（`team-plan → team-prd → team-exec → team-verify → team-fix`），构建在 DSH 原生 `workflow` 上。
-- **自然语言交互**——说清需求即可，37 个 `omd-*` skill 自动加载，无需记命令。
+- **自然语言交互**——说清需求即可，38 个 `omd-*` skill 自动加载，无需记命令。
 - **自动并行**——复杂任务扇出到并行 `subagent`。
 - **持久执行**——Ralph / Autopilot / Ultragoal 不达验证完成不罢休（原生 `ralph` 循环 + `goal` 跨轮目标）。
 - **零运行时开销**——不引入新宿主工具或运行时，只是 DSH 原生原语之上的 skill，保留 DSH 自己的模型路由与沙箱。
@@ -79,6 +79,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 | remember（跨会话记忆） | [`omd-remember`](skills/omd-remember/SKILL.md) | 工作区记忆文件 |
 | cancel（取消模式） | [`omd-cancel`](skills/omd-cancel/SKILL.md) | goal pause + interrupt_agent + job_kill |
 | minimal-code-discipline（最小改动） | [`omd-minimal-code-discipline`](skills/omd-minimal-code-discipline/SKILL.md) | YAGNI 阶梯 |
+| comment-discipline（注释规范） | [`omd-comment-discipline`](skills/omd-comment-discipline/SKILL.md) | 注释规范机检（`references/comment_lint.py`） |
 | external-context（外部上下文） | [`omd-external-context`](skills/omd-external-context/SKILL.md) | `web_fetch`/`read` |
 | visual-verdict（视觉 QA） | [`omd-visual-verdict`](skills/omd-visual-verdict/SKILL.md) | `read_image` 对比 |
 | skillify（提取 skill） | [`omd-skillify`](skills/omd-skillify/SKILL.md) | 写 `SKILL.md` |
@@ -90,6 +91,13 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 | 能力 | oh-my-dsh skill | DSH 原生载体 |
 |------|-----------------|--------------|
 | 金字塔结构化表达（结论先行 + MECE） | [`omd-pyramid`](skills/omd-pyramid/SKILL.md) | 纯表达纪律 + `dsh-ui` 层级映射（genui） |
+| 第一性原理（从事实重建） | [`omd-first-principles`](skills/omd-first-principles/SKILL.md) | 还原到可验证事实，再往上推 |
+| 抓主要矛盾（先解决哪个） | [`omd-contradictions`](skills/omd-contradictions/SKILL.md) | 证据排主次 + 盯它何时转化 |
+| 红队质疑（方案挑毛病） | [`omd-challenge`](skills/omd-challenge/SKILL.md) | 钢人化 → 攻击面 → 裁决 |
+| 事后复盘 | [`omd-postmortem`](skills/omd-postmortem/SKILL.md) | 时间线 → 分层根因 → 护栏 |
+| 决策记录（ADR） | [`omd-decision-record`](skills/omd-decision-record/SKILL.md) | 候选、依据、推翻条件 |
+| 运行时观测（实际在跑什么） | [`omd-observe`](skills/omd-observe/SKILL.md) | 进程参数 > 配置；磁盘配置 ≠ 生效配置 |
+| 注释纪律（注释规范机检） | [`omd-comment-discipline`](skills/omd-comment-discipline/SKILL.md) | 可执行检查器（`references/comment_lint.py`） |
 
 > **`ultrawork` 已退役**：OMC 在 5.0.0 删除了 `ultrawork`（以及 `ultraqa`/`swarm`/`pipeline` 等），oh-my-dsh 同步移除；其"最大并行扇出"能力已并入 `execute`/`team`/`ralph` 的内部并行纪律。
 
@@ -146,7 +154,7 @@ oh-my-dsh/
 
 ## 安装 / 使用
 
-一条命令装全部：`/omd-*` 命令、37 个 skill，以及新建会话时能选中的**「oh-my-dsh 编排」preset**。
+一条命令装全部：`/omd-*` 命令、38 个 skill，以及新建会话时能选中的**「oh-my-dsh 编排」preset**。
 
 ```sh
 # git 源码安装（纯 JS/Markdown，零构建，无需 allowBuilds 授权；用 @<tag> 可锁定版本）

@@ -7,13 +7,13 @@
 
 **A multi-agent orchestration layer for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)** — ports [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)'s orchestration modes onto DSH's native primitives (`workflow` / `subagent` / `ralph` / `goal`).
 
-> Two ways to trigger: **natural language** (37 skills, auto-loaded by the agent) + **slash commands** (20 `/omd-*` commands). Start a session, orchestration is ready.
+> Two ways to trigger: **natural language** (38 skills, auto-loaded by the agent) + **slash commands** (20 `/omd-*` commands). Start a session, orchestration is ready.
 
 [中文](README.zh.md)
 
 ## Quick Start
 
-One command installs all 37 skills + 20 `/omd-*` commands + the "oh-my-dsh 编排" agent preset (the OMC plugin-marketplace equivalent):
+One command installs all 38 skills + 20 `/omd-*` commands + the "oh-my-dsh 编排" agent preset (the OMC plugin-marketplace equivalent):
 
 ```sh
 dsh plugin --profile web add github:hawk2048/oh-my-dsh
@@ -36,7 +36,7 @@ Restart the profile, type `/omd` to see command candidates, or use natural langu
 
 - **Zero configuration** — one `dsh plugin add` installs everything; the bundle self-registers, no setup wizard.
 - **Team-first orchestration** — Team is the canonical staged pipeline (`team-plan → team-prd → team-exec → team-verify → team-fix`), built on DSH's native `workflow`.
-- **Natural language interface** — describe what you want; the 37 `omd-*` skills auto-load, nothing to memorize.
+- **Natural language interface** — describe what you want; the 38 `omd-*` skills auto-load, nothing to memorize.
 - **Automatic parallelization** — complex tasks fan out across parallel `subagent`s.
 - **Persistent execution** — Ralph / Autopilot / Ultragoal keep going until verified complete (native `ralph` loops + `goal` cross-turn objectives).
 - **Zero runtime overhead** — adds no new host tools or runtime, just skills over DSH's native primitives, so you keep DSH's own model routing and sandbox.
@@ -78,6 +78,7 @@ Aligned to OMC **v5.3.0** (the `plan → execute → review → verify` pipeline
 | remember | [`omd-remember`](skills/omd-remember/SKILL.md) | workspace memory file |
 | cancel | [`omd-cancel`](skills/omd-cancel/SKILL.md) | goal pause + `interrupt_agent` + `job_kill` |
 | minimal-code-discipline | [`omd-minimal-code-discipline`](skills/omd-minimal-code-discipline/SKILL.md) | YAGNI ladder |
+| comment-discipline | [`omd-comment-discipline`](skills/omd-comment-discipline/SKILL.md) | comment spec → executable checker (`references/comment_lint.py`) |
 | external-context | [`omd-external-context`](skills/omd-external-context/SKILL.md) | `web_fetch`/`read` |
 | visual-verdict | [`omd-visual-verdict`](skills/omd-visual-verdict/SKILL.md) | `read_image` comparison |
 | skillify | [`omd-skillify`](skills/omd-skillify/SKILL.md) | write `SKILL.md` |
@@ -89,6 +90,13 @@ Aligned to OMC **v5.3.0** (the `plan → execute → review → verify` pipeline
 | Capability | oh-my-dsh skill | DSH primitive |
 |------|-----------------|--------------|
 | Pyramid structured expression (conclusion-first + MECE) | [`omd-pyramid`](skills/omd-pyramid/SKILL.md) | pure expression discipline + `dsh-ui` hierarchy mapping (genui) |
+| First-principles reasoning | [`omd-first-principles`](skills/omd-first-principles/SKILL.md) | reduce to verifiable facts, rebuild from them |
+| Contradictions (which problem first) | [`omd-contradictions`](skills/omd-contradictions/SKILL.md) | evidence-ranked priorities + watch for the turn |
+| Challenge (red team a plan) | [`omd-challenge`](skills/omd-challenge/SKILL.md) | steelman → attack surfaces → verdict |
+| Postmortem | [`omd-postmortem`](skills/omd-postmortem/SKILL.md) | timeline → layered root cause → guards |
+| Decision record | [`omd-decision-record`](skills/omd-decision-record/SKILL.md) | ADR with reversal conditions |
+| Observe (what is actually running) | [`omd-observe`](skills/omd-observe/SKILL.md) | process args > config; disk config ≠ live config |
+| Comment discipline | [`omd-comment-discipline`](skills/omd-comment-discipline/SKILL.md) | executable comment checker (`references/comment_lint.py`) |
 
 > **`ultrawork` is retired** — OMC removed it in 5.0.0 (along with `ultraqa`/`swarm`/`pipeline`); oh-my-dsh removed it too, folding its "maximum parallel fan-out" into `execute`/`team`/`ralph`.
 
@@ -145,7 +153,7 @@ oh-my-dsh/
 
 ## Install / usage
 
-One command installs the whole thing: the `/omd-*` commands, 37 skills, and an **agent preset** you can pick when creating a session.
+One command installs the whole thing: the `/omd-*` commands, 38 skills, and an **agent preset** you can pick when creating a session.
 
 ```sh
 # git source (pure JS/Markdown, zero build, no allowBuilds needed; pin with @<tag>)

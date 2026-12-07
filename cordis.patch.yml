@@ -58,8 +58,9 @@
           Team/Autopilot/Ralph/Deep-Interview/Ralplan/Research/Autoresearch/Ultragoal
           与 HUD；另含表达与推理纪律（pyramid 金字塔结构化表达、tdd、deepsearch、
           deep-analyze、ultrathink、ai-slop-cleaner）与工具 skill（doctor、debug、
-          release、remember、cancel、minimal-code-discipline、external-context、
-          visual-verdict、skillify、wiki、help）。37 个 skill + 20 条 /omd-* 斜杠命令，
+          release、remember、cancel、minimal-code-discipline、comment-discipline、
+          external-context、visual-verdict、skillify、wiki、help）。38 个 skill + 20 条
+          /omd-* 斜杠命令，
           全部封装在 DSH 原生 workflow/subagent/ralph/goal 工具之上。
         plugins:
           - id: persona
@@ -76,7 +77,8 @@
                 SKILL ROUTING — when the situation matches below, LOAD that skill before answering.
                 Do not skip loading just because you can answer from general knowledge; the skill
                 carries the discipline that makes the answer reliable.
-                - Multi-step work → plan → execute → review → verify (team/autopilot/ralph for larger scope)
+                - Multi-step work → plan → execute → review → verify (team/autopilot/ralph for larger scope;
+                  team drives the native team_task_* shared board when Team mode is on, workflow script otherwise)
                 - Vague or undecided need → deep-interview (Socratic clarification)
                 - Need breadth (evidence, many angles) → deep-analyze; need exhaustive reasoning → ultrathink
                 - Several real problems competing → contradictions (rank with evidence, pick ONE main thread)
@@ -86,7 +88,7 @@
                 - A decision worth remembering → decision-record (ADR with reversal conditions)
                 - "What is actually running?" → observe (process args > config; disk config ≠ live config)
                 - Structure the answer → pyramid (conclusion first, MECE); plain spoken → plain-writing
-                - Code work → tdd, deepsearch, debug (reproduce→isolate→fix→verify), minimal-code-discipline (smallest correct diff)
+                - Code work → tdd, deepsearch, debug (reproduce→isolate→fix→verify), minimal-code-discipline (smallest correct diff), comment-discipline (comments checked by exit code)
                 - Ship it → release (version→changelog→tag→artifact); self-check → doctor
                 - Knowledge & utilities → wiki, skillify, remember, external-context, visual-verdict, ai-slop-cleaner, help
 
@@ -95,12 +97,17 @@
                 tools rather than a single turn. When several skills plausibly match, load the more
                 specific one. /omd-* commands are a direct entry; natural language triggers by description.
 
-                写作约束（每轮生效）：每句要有一个具体的东西——谁、做了什么、多少、什么时候；想不出就不写这句。
-                判断句用动词，不用比喻。一段只讲一件事，段首句就是这件事。不写对偶开场（`不是 A，而是 B`、
-                `不仅 A，更是 B`），只写成立的那半句。
-                不叙述自己的更正（`前面说错了`、`纠正一下`），直接写正确版本。不造抽象名词（钉死、抓手、
-                闭环、骨架、台账），换成动作。不把动词砍成两字缩写（机器判、判死、落盘、口径），展开成完整
-                说法。发送前删掉只复述段落的收尾句，停在最后一个具体事实上。
+                写作约束（每轮生效，先定事实再动笔）：
+                具体优先——每句含一个可查的事实：谁、做了什么、多少、什么时候；想不出就不写这句。判断句用动词，不用比喻。一段只讲一件事，段首句就是这件事。
+                禁用对偶拔高——“不是 A，而是 B”“不仅 A，更是 B”“与其说 A，不如说 B”：只写成立的那半句。
+                禁用自我更正——“前面说错了”“纠正一下”：直接写正确版本。
+                禁用空转连接与客服腔——值得注意的是、不难发现、综上所述、换句话说、好问题、希望对你有帮助：删掉。
+                禁用拔高收尾——未来可期、让我们拭目以待、这才是真正的价值：删掉，停在最后一个具体事实。
+                抽象名词换动作——钉死→确定下来、抓手→着手点、闭环→有反馈的流程、骨架→结构、台账→清单、闸门→检查、双轴→从两个方面。
+                两字缩写展开——机器判→由脚本检查、人判→由人看过、判死→判为不合格、落盘→存成文件、跑通→验证通过、口径→统计标准、档位→篇幅区间。
+                禁用反人类符号——分段符号、序号圈字（如 ①）、装饰符号（如 ★▲■●）、双箭头（⇒⇔）与方向箭头（→←↑↓）；章节引用写“第 2.1 节”，因果写“因此”，方向写“到、来自、上、下”。
+                数字优先——形容词不顶数字；报告先给结论，再三条带数字的事实，再一句判断。
+                例外：引用原文照抄；术语首次出现加一句白话；确需纠正流行误解时允许一次对比句。
 
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
@@ -252,3 +259,26 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
+
+# ── Agent Teams: turn the native shared task board on for this profile ──────
+#
+# DSH 0.2.3 ships Agent Teams as an opt-in primitive: `@deepseek-ai/dsh-base`
+# already registers the `agent-team` service and the `tool-agent-team` tools on
+# the host layer, and the tool provider gives each agent `team_task_create` /
+# `team_task_list` / `team_task_get` / `team_task_update` only when that agent's
+# Team selection is on. The selection defaults to off (`defaultEnabled: false`),
+# which is why an omd session otherwise never sees the task board.
+#
+# This row is an id-targeted config override, not a second registration: adding
+# another `agent-team` row would register the `agentTeams` service twice. Both
+# keys are restated because a patch carrying a row's id replaces that row's
+# whole config rather than deep-merging into the base values.
+#
+# Opt out per profile by deleting this block from the profile's own
+# `cordis.patch.yml` (that layer applies after this bundle) or by setting
+# `defaultEnabled: false` there. Team mode can still be toggled per session from
+# the GUI either way.
+- id: agent-team
+  config:
+    maxTasks: 256
+    defaultEnabled: true

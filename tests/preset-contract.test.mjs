@@ -172,6 +172,76 @@ check(
   patchOffenders.join('\n        ')
 );
 
+// 7. The always-on writing rules must travel in BOTH copies of the persona:
+//    the persona is what makes the banned list apply on every turn without a
+//    skill load, and the bundle patch is the copy a profile actually mounts.
+const writingMarkers = ['写作约束（每轮生效', '不是 A，而是 B', '钉死→确定下来', '落盘→存成文件', '禁用反人类符号'];
+const personaText = text;
+const patchText = patchLines.join('\n');
+const missingAgent = writingMarkers.filter((marker) => !personaText.includes(marker));
+const missingPatch = writingMarkers.filter((marker) => !patchText.includes(marker));
+check(
+  'persona carries the always-on writing rules (agent.cordis.yml)',
+  missingAgent.length === 0,
+  `missing: ${missingAgent.join(', ')}`
+);
+check(
+  'bundle patch carries the same writing rules',
+  missingPatch.length === 0,
+  `missing: ${missingPatch.join(', ')}`
+);
+
+// 8. Agent Teams adaptation (DSH 0.2.3+). `@deepseek-ai/dsh-base` already
+//    registers the `agent-team` service and its four `team_task_*` tools on the
+//    host layer; what the bundle must add is the per-agent SELECTION, because
+//    the tool provider withholds those tools until an agent's Team mode is on
+//    (`defaultEnabled` defaults to false). Registering the service a second time
+//    would fail with a duplicate `agentTeams` service, so the row must be an
+//    id-targeted config override and never an insert.
+const agentTeamRow = patchLines.findIndex((line) => /^-\s*id:\s*agent-team\s*$/.test(line));
+check(
+  'bundle patch overrides the agent-team row by id',
+  agentTeamRow !== -1,
+  'Team tools stay hidden for every omd session without this override'
+);
+const agentTeamBlock = agentTeamRow === -1 ? [] : patchLines.slice(agentTeamRow, agentTeamRow + 6);
+check(
+  'bundle patch turns Team mode on (defaultEnabled: true)',
+  agentTeamBlock.some((line) => /^\s+defaultEnabled:\s*true\s*$/.test(line))
+);
+check(
+  'bundle patch restates maxTasks when overriding (a patch replaces the whole config)',
+  agentTeamBlock.some((line) => /^\s+maxTasks:\s*\d+\s*$/.test(line))
+);
+const duplicateTeamService = patchLines.some((line) =>
+  /name:\s*'@deepseek-ai\/dsh-agent-team'/.test(line)
+);
+check(
+  'bundle patch does not register the agentTeams service a second time',
+  !duplicateTeamService,
+  'a second @deepseek-ai/dsh-agent-team row fails with a duplicate service'
+);
+
+// 9. The team skill must drive the native board, not just describe the pipeline.
+const teamSkill = readFileSync(join(repoRoot, 'skills/omd-team/SKILL.md'), 'utf8');
+for (const marker of ['team_task_create', 'team_task_update', 'expected_revision', 'write_scopes']) {
+  check(`omd-team skill drives the native board (${marker})`, teamSkill.includes(marker));
+}
+check(
+  'omd-team skill keeps the workflow fallback',
+  teamSkill.includes('workflow') && teamSkill.includes('路线 B')
+);
+
+// 10. Both persona copies must route to the board, or the skill never fires.
+check(
+  'persona routing names the native task board (agent.cordis.yml)',
+  personaText.includes('team_task_*')
+);
+check(
+  'persona routing names the native task board (bundle patch)',
+  patchText.includes('team_task_*')
+);
+
 console.log(
   `\npreset-contract: ${failed === 0 ? 'ok' : `${failed} failed`} (${presetPath}, ${patchPath})`
 );
