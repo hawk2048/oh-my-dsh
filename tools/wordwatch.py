@@ -31,6 +31,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'data')
 CN_RUN = re.compile(r'[\u4e00-\u9fff]+')
+STOP_CHARS = set('的了是在和与就都也还把被从对以为这那你我他她它们个不没很更最一每同逐各又再才给出来去上下中')
 
 # 阈值：调过的默认值，--strict 收紧
 DEFAULTS = {
@@ -136,8 +137,8 @@ def candidates(runs, ranks, allow, opts):
         # 通用语料里排得靠前的，是常用词，放行
         if ranks.get(gram, 10 ** 9) <= opts['rare_rank']:
             continue
-        # 函数字打头的组合基本是短语，不是词
-        if gram[0] in '的了是在和与就都也还把被从对以为这那你我他她它们个不没很更最一每同逐各又再才':
+        # 含虚词字的基本是短语，不是词（「给一个」「出来的」这类）
+        if any(ch in STOP_CHARS for ch in gram):
             continue
         coh = cohesion_of(gram, grams)
         if coh < opts['min_cohesion']:

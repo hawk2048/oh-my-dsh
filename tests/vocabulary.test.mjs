@@ -157,5 +157,14 @@ failed += report(
   '正向例子是模型唯一能照做的依据；删成一句抽象原则，约束就失效了。'
 );
 
+// 「加粗结论 + 有三件事 + 三条 bullet」是 report-style T1-8 点名的模板开场。
+// persona 每轮生效，一旦它自己教这个模板，规范就等于自相矛盾。
+const templateMarks = ['三条带数字', '三条事实', '事实一：', '有三件事'];
+failed += report(
+  'persona does not prescribe the "conclusion + three facts" opening',
+  templateMarks.filter((mark) => exampleBlock.includes(mark)).map((mark) => `persona 仍含：${mark}`),
+  '改成「先给一个具体发现，判断紧随其后，不预设条数」。'
+);
+
 console.log(`\nvocabulary: ${failed === 0 ? 'ok' : `${failed} failed`} (${skills.length} skills)`);
 process.exit(failed === 0 ? 0 : 1);
