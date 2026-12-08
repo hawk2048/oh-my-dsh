@@ -5,9 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![dsh-plugin](https://img.shields.io/badge/dsh-plugin-orange)](https://github.com/topics/dsh-plugin)
 
-**面向 DeepSeek Harness (DSH) 的多智能体编排层** —— 把 [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode) 的编排模式，映射到 DSH 原生原语（`workflow` / `subagent` / `ralph` / `goal`）之上。
+**说清需求，它自己走完「规划 → 动手 → 评审 → 验证」。** 给 DeepSeek Harness (DSH) 装一层编排技能：写代码走流水线，写报告先落事实、交付前过检查。编排模式取自 [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)，落在 DSH 原生原语（`workflow` / `subagent` / `ralph` / `goal`）之上。
 
-> 两种触发方式：**自然语言**（38 个随包安装的编排 skill，代理自动加载）+ **斜杠命令**（20 条，敲 `/omd` 即弹出候选）。启动一次会话，编排能力就位。
+> 38 个技能 + 20 条 `/omd-*` 命令。两种触发方式：**自然语言**（说清需求，代理自动加载对应技能）或 **斜杠命令**（敲 `/omd` 弹出菜单）。
 
 [English](README.md) | 中文
 
@@ -57,7 +57,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 | Autopilot（自动驾驶） | [`omd-autopilot`](skills/omd-autopilot/SKILL.md) | `goal` + `todo` + `subagent` |
 | Ralph（持久验证循环） | [`omd-ralph`](skills/omd-ralph/SKILL.md) | `ralph` + `goal` 验证循环 |
 | Deep Interview（需求澄清） | [`omd-deep-interview`](skills/omd-deep-interview/SKILL.md) | `ask_user_question` |
-| Ralplan（共识规划） | [`omd-ralplan`](skills/omd-ralplan/SKILL.md) | 并行 `subagent` 草案 + 仲裁收敛 |
+| Ralplan（共识规划） | [`omd-ralplan`](skills/omd-ralplan/SKILL.md) | 并行 `subagent` 草案 + 汇总归并 |
 | Research（有据调研） | [`omd-research`](skills/omd-research/SKILL.md) | `web_search`/`web_fetch` + 并行 `subagent` |
 | Autoresearch（评估驱动改进） | [`omd-autoresearch`](skills/omd-autoresearch/SKILL.md) | `goal` + 评估子代理循环 + 写作检查脚本（`references/report_lint.py`） |
 | Ultragoal（持久多目标） | [`omd-ultragoal`](skills/omd-ultragoal/SKILL.md) | `goal` + `todo_write` + checkpoint 工件 |
@@ -93,7 +93,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 | 金字塔结构化表达（结论先行 + MECE） | [`omd-pyramid`](skills/omd-pyramid/SKILL.md) | 纯表达纪律 + `dsh-ui` 层级映射（genui） |
 | 第一性原理（从事实重建） | [`omd-first-principles`](skills/omd-first-principles/SKILL.md) | 还原到可验证事实，再往上推 |
 | 抓主要矛盾（先解决哪个） | [`omd-contradictions`](skills/omd-contradictions/SKILL.md) | 证据排主次 + 盯它何时转化 |
-| 红队质疑（方案挑毛病） | [`omd-challenge`](skills/omd-challenge/SKILL.md) | 钢人化 → 攻击面 → 裁决 |
+| 红队质疑（方案挑毛病） | [`omd-challenge`](skills/omd-challenge/SKILL.md) | 钢人化 → 攻击面 → 结论 |
 | 事后复盘 | [`omd-postmortem`](skills/omd-postmortem/SKILL.md) | 时间线 → 分层根因 → 护栏 |
 | 决策记录（ADR） | [`omd-decision-record`](skills/omd-decision-record/SKILL.md) | 候选、依据、推翻条件 |
 | 运行时观测（实际在跑什么） | [`omd-observe`](skills/omd-observe/SKILL.md) | 进程参数 > 配置；磁盘配置 ≠ 生效配置 |
@@ -220,7 +220,7 @@ preset 的 id（`oh-my-dsh`）不变，之前选过它的记录仍然有效。�
 - `最小改动，别过度设计` → `omd-minimal-code-discipline`
 - `看下这个 issue/链接` → `omd-external-context`
 - `对比这两张截图` → `omd-visual-verdict`
-- `把这段流程沉淀成 skill` → `omd-skillify`
+- `把这段流程存成 skill` → `omd-skillify`
 - `记到知识库/更新文档` → `omd-wiki`
 - `omd 能做什么 / 有哪些命令` → `omd-help`
 
@@ -246,7 +246,7 @@ preset 的 id（`oh-my-dsh`）不变，之前选过它的记录仍然有效。�
 
 ## 为什么是 skill + bundle/preset，而不是新工具
 
-DSH 的原生多智能体原语（`workflow` 的流水线/并行、`subagent` 的扇出、`ralph` 的 fresh-agent 循环、`goal` 的跨轮目标）**已经覆盖了 OMC 的编排语义**。oh-my-dsh 因此不引入新的宿主工具或运行时，而是把「什么时候用哪个原语、怎么编排、怎么收尾」沉淀成可复用的 skill。
+DSH 的原生多智能体原语（`workflow` 的流水线/并行、`subagent` 的扇出、`ralph` 的 fresh-agent 循环、`goal` 的跨轮目标）**已经覆盖了 OMC 的编排语义**。oh-my-dsh 因此不引入新的宿主工具或运行时，而是把「什么时候用哪个原语、怎么编排、怎么收尾」整理成可复用的 skill。
 
 分发也复用 DSH 原生机制：`cordis.patch.yml` + `package.json` 的 `dsh.bundle` manifest 让 `dsh plugin add` 装成**组合包**（全局命令 + 全局 skill），`agent.cordis.yml` 让它作为**agent preset** 按会话挂载（persona + 命令 + skill）。斜杠命令的 `commands/omd-commands.mjs` 是一个 ESM 插件，注入 DSH 自带的 `commands` 服务注册命令——零运行时风险，升级 DSH 不受影响。
 

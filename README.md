@@ -5,9 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![dsh-plugin](https://img.shields.io/badge/dsh-plugin-orange)](https://github.com/topics/dsh-plugin)
 
-**A multi-agent orchestration layer for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)** — ports [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)'s orchestration modes onto DSH's native primitives (`workflow` / `subagent` / `ralph` / `goal`).
+**Describe the need; it runs plan → build → review → verify on its own.** An orchestration layer for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): code goes through a pipeline, reports are grounded in facts and pass a gate before delivery. Modes come from [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode), mapped onto DSH's native primitives (`workflow` / `subagent` / `ralph` / `goal`).
 
-> Two ways to trigger: **natural language** (38 skills, auto-loaded by the agent) + **slash commands** (20 `/omd-*` commands). Start a session, orchestration is ready.
+> 38 skills + 20 `/omd-*` commands. Two ways in: **natural language** (say what you need) or **slash commands** (type `/omd` for the menu).
 
 [中文](README.zh.md)
 
