@@ -7,8 +7,7 @@ description: "说人话：生成期的写作纪律——落笔前先定具体事
 
 写具体的事，不写漂亮的句子。
 
-> **精简禁止清单已内置在 preset persona 里，每轮生效**，不需要触发、也不需要加载本 skill。
-> 本 skill 提供全表、改写例子和输出前自查；要机检，用
+> **persona 每轮只给正向说法，不带禁用词清单**：把禁用词列进每轮上下文，等于每轮提醒模型这些词存在，反向把它们送进输出。全表、改写例子和输出前自查在本 skill 里，只在需要时加载；要机检，用
 > `../omd-autoresearch/references/report_lint.py`（已覆盖对偶句、借代、两字缩写、空转连接）。
 > 交付前跑 `python ../omd-autoresearch/references/report_lint.py 稿子.md --strict`，也支持 `-` 从标准输入读；
 > 退出码非 0 就按提示改，改到 PASS 再交。

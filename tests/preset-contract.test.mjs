@@ -173,9 +173,13 @@ check(
 );
 
 // 7. The always-on writing rules must travel in BOTH copies of the persona:
-//    the persona is what makes the banned list apply on every turn without a
-//    skill load, and the bundle patch is the copy a profile actually mounts.
-const writingMarkers = ['写作约束（每轮生效', '不是 A，而是 B', '钉死→确定下来', '落盘→存成文件', '禁用反人类符号'];
+//    the persona is what applies them on every turn without a skill load, and the
+//    bundle patch is the copy a profile actually mounts.
+//
+//    Markers are the WANTED vocabulary, not the banned words. Listing banned
+//    words here to say "don't use these" re-sends those tokens on every turn and
+//    primes them; tests/vocabulary.test.mjs holds the opposite line.
+const writingMarkers = ['写作约束（每轮生效', '只写成立的那半句', '确定下来', '存成文件', '禁用反人类符号'];
 const personaText = text;
 const patchText = patchLines.join('\n');
 const missingAgent = writingMarkers.filter((marker) => !personaText.includes(marker));

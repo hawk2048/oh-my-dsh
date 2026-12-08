@@ -33,6 +33,7 @@ const FALLBACK = [
   '钉死', '焊死', '锁死', '抓手', '闭环', '赋能', '沉淀', '打通', '链路', '势能',
   '组合拳', '颗粒度', '顶层设计', '兜底', '压实', '收口', '打穿', '裸写', '裸奔', '贴脸',
   '报警项', '判死', '判负', '落盘', '跑通', '机器判', '人判', '判据', '口径', '档位', '自检',
+  '台账', '骨架', '闸门', '双轴', '全家桶', '地基', '桥梁', '钥匙', '痛点',
 ];
 
 let words = FALLBACK;
@@ -42,7 +43,13 @@ if (python) {
   if (dumped.status === 0) {
     try {
       const vocab = JSON.parse(dumped.stdout);
-      words = [...new Set([...(vocab.blacklist ?? []), ...(vocab.tool_leak ?? [])])];
+      // blacklist + tool_leak are always fatal; metaphor is the 借代 tier — a
+      // report may earn a warning there, but a skill should not示范 it at all.
+      words = [...new Set([
+        ...(vocab.blacklist ?? []),
+        ...(vocab.tool_leak ?? []),
+        ...(vocab.metaphor ?? []),
+      ])];
       wordSource = 'report_lint.py --dump-vocab';
     } catch {
       /* malformed output falls back to FALLBACK */
@@ -112,6 +119,31 @@ if (!python) {
   }
   failed += report('every skill file passes report_lint.py --doc', failures);
 }
+
+// The persona is re-sent on every turn. Listing the banned words there to say
+// "don't use these" primes them — mention is not use, but the tokens still count.
+// The block must carry the wanted vocabulary instead, and leave the banned list to
+// the on-demand skill and the gate.
+const personaBlock = (text) => {
+  const match = /写作约束[\s\S]*?例外：[^\n]*/.exec(text);
+  return match ? match[0] : '';
+};
+const primed = [];
+for (const file of ['agent.cordis.yml', 'cordis.patch.yml']) {
+  const block = personaBlock(readFileSync(join(repoRoot, file), 'utf8'));
+  if (!block) {
+    primed.push(`${file}: 找不到「写作约束」段`);
+    continue;
+  }
+  for (const word of words) {
+    if (block.includes(word)) primed.push(`${file}: ${word}`);
+  }
+}
+failed += report(
+  'persona does not enumerate banned words every turn (it primes them)',
+  primed,
+  '把「禁用词→替代」改成只写替代说法：写「确定下来」，不写它对应的那个比喻词。'
+);
 
 console.log(`\nvocabulary: ${failed === 0 ? 'ok' : `${failed} failed`} (${skills.length} skills)`);
 process.exit(failed === 0 ? 0 : 1);
