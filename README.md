@@ -210,7 +210,7 @@ Two equivalent ways:
 - `deepsearch: who calls this function` → `omd-deepsearch`
 - `deep-analyze this architecture` → `omd-deep-analyze`
 - `ultrathink before acting` → `omd-ultrathink`
-- `strip the AI slop` → `omd-ai-slop-cleaner`
+- `strip the AI slop` / `humanize this` → `omd-ai-slop-cleaner`
 - `self-check the install` → `omd-doctor`
 - `debug this error` → `omd-debug`
 - `release v1.2 with changelog` → `omd-release`
