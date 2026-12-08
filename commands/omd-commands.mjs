@@ -135,7 +135,7 @@ const MODES = [
   },
   {
     name: 'omd-plain',
-    description: '说人话：按生成期纪律起草或重写，去掉对偶句、生造词、缩写与拔高腔',
+    description: '说人话：按生成期纪律起草或重写，去掉对偶句、生造词、缩写与空泛腔',
     hint: '<要写或要改的内容>',
     label: '说人话',
     skill: 'omd-plain-writing',
@@ -151,11 +151,11 @@ const MODES = [
   },
   {
     name: 'omd-contradictions',
-    description: '抓主要矛盾：多个问题并存时用证据排主次，认领决定性的那一个',
+    description: '抓主要矛盾：多个问题并存时用证据排主次，选定决定性的那一个',
     hint: '<千头万绪的局面>',
     label: '抓主要矛盾',
     skill: 'omd-contradictions',
-    build: (t) => `请加载 omd-contradictions skill，把以下局面拆成 A↔B 张力对、用证据认领唯一主线、定主要方面、写转化信号，并用 HUD 输出矛盾排序表：${t}`,
+    build: (t) => `请加载 omd-contradictions skill，把以下局面拆成 A↔B 张力对、用证据选定唯一主线、定主要方面、写转化信号，并用 HUD 输出矛盾排序表：${t}`,
   },
   {
     name: 'omd-challenge',

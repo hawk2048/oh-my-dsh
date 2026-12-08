@@ -1,10 +1,19 @@
 # 变更记录
 
+## 0.6.4 — 2026-12-08
+
+把比喻、公文腔与翻译腔从整个仓库里清掉，不只是技能正文。
+
+- **新清掉的词**：契约→约定、钢人化→最强版本复述、存量→已有、增量→新增、认领→选定、盘点→清点、拔高→空泛，共 39 处，分布在 14 个文件（技能、命令、文档、README）。
+- **规则名同步**：`report-style.md` 与 `report_lint.py` 里的「拔高渲染」改为「空泛渲染」；persona 的「不写拔高收尾」改为「不写空泛收尾」。
+- **词表扩容**：`METAPHOR_WARN` 新增契约、钢人化、存量、增量、认领、盘点、拔高；`tests/vocabulary.test.mjs` 覆盖 66 个词，技能正文与命令模块命中即为失败。
+- **有意保留的**：`report_lint.py` 的禁用词表、`omd-plain-writing` 与 `docs/PLAIN-WRITING-PROMPT.md` 的对照表、以及 CHANGELOG 里「X→Y」的替换记录——这些位置必须写出原词，否则清单和历史失去意义。
+
 ## 0.6.3 — 2026-12-08
 
 persona 不再每轮列出禁用词。禁用词写进每轮上下文，等于每轮提醒模型它们存在。
 
-- **问题**：「禁用词→替代说法」的对照表放在每轮生效的 persona 里，一轮注入 26 个被禁的词与句（对偶句式 3 条、自我更正 2 条、空转连接 4 个、客服腔 2 个、拔高收尾 3 个、抽象名词 7 个、两字缩写 7 个）。同一次会话里，persona 明明写着「闸门→检查」，回复仍反复用了「闸门」。
+- **问题**：「禁用词→替代说法」的对照表放在每轮生效的 persona 里，一轮注入 26 个被禁的词与句（对偶句式 3 条、自我更正 2 条、空转连接 4 个、客服腔 2 个、空泛收尾 3 个、抽象名词 7 个、两字缩写 7 个）。同一次会话里，persona 明明写着「闸门→检查」，回复仍反复用了「闸门」。
 - **改法**：persona 只留正向说法——写「确定下来」「着手点」，不写它对应的那个比喻词；写「由脚本检查」「存成文件」，不写两字缩写。禁词清单退到 `omd-plain-writing`（按需加载）和 `report_lint.py`（机器检查）。执行力度没降：文档仍过机检，对话靠正向语域引导。
 - **防回潮**：`tests/vocabulary.test.mjs` 新增一条断言——persona 的写作约束段不得出现任何禁词（词表 60 个，含比喻一档）；`preset-contract.test.mjs` 的标记改成新文案。两处都验证过「塞一个禁词进去就变红」。
 - **文档同步**：`omd-plain-writing` 开头说明改为「persona 每轮只给正向说法」，并写明原因。
@@ -72,23 +81,23 @@ P0 三条落地：技能正文改用检查认的词，检查器与测试共用�
 
 - **任务板从看不到变成默认开**：`@deepseek-ai/dsh-base` 已经注册了 `agent-team` 服务与 `team_task_create` / `team_task_list` / `team_task_get` / `team_task_update` 四个工具，但服务的 `defaultEnabled` 默认 false，工具按 agent 逐个下发，所以 omd 会话此前从来拿不到任务板。bundle patch 现在**按 id 覆盖** `agent-team` 的配置打开 `defaultEnabled: true`。
 - **为什么是覆盖不是新增**：再插一行 `@deepseek-ai/dsh-agent-team` 会重复注册 `agentTeams` 服务，挂载直接失败。按 id 打补丁会整块替换该行配置，因此 `maxTasks: 256` 一并重述，不能指望深合并。
-- **`omd-team` 改走原生任务板**：先建板（`write_scopes` 写清各自要改的文件或目录）→ `subagent` 派人 → 子代理 `team_task_list(ready=true)` 挑活、`team_task_update(action='claim', expected_revision)` 认领 → 干完 `complete`。`blocked_by` 表达顺序，被依赖的任务 `ready` 为 false，不会被抢。
+- **`omd-team` 改走原生任务板**：先建板（`write_scopes` 写清各自要改的文件或目录）→ `subagent` 派人 → 子代理 `team_task_list(ready=true)` 挑活、`team_task_update(action='claim', expected_revision)` 选定 → 干完 `complete`。`blocked_by` 表达顺序，被依赖的任务 `ready` 为 false，不会被抢。
 - **写作用域是提醒不是锁**：子代理共享同一工作区与文件系统，`write_scopes` 重叠只报警告。拆活必须按文件或目录切开，写作用域冲突只能靠拆得对，不能靠工具拦。
 - **任务板不唤醒代理**：改任务状态不发消息、不启动空闲代理。要谁动就 `send_message`；根代理必须等齐必需的队友再给最终答复。
 - **退回路线**：会话里没有 `team_task_create` 时（Team 模式关着，或框架没有这套原语），`omd-team` 回到原来的 workflow 五阶段流水线，行为不变。
 - **persona 路由同步**：`agent.cordis.yml` 与 bundle patch 两处同文，团队任务优先原生任务板。
-- **契约测试**：`preset-contract` 增 11 条断言——覆盖行必须按 id、必须带 `defaultEnabled: true` 与 `maxTasks`、不得重复注册服务、team skill 必须驱动任务板且保留回退、persona 两处都要点名 `team_task_*`。
+- **约定测试**：`preset-contract` 增 11 条断言——覆盖行必须按 id、必须带 `defaultEnabled: true` 与 `maxTasks`、不得重复注册服务、team skill 必须驱动任务板且保留回退、persona 两处都要点名 `team_task_*`。
 
 ### 注释规范：从「读一遍规范」变成「跑一条命令拿退出码」
 
 - **新 skill `omd-comment-discipline`**：写注释前先取仓库条文，改完就跑机检。`references/comment_lint.py`（零依赖，Python 3.8+）查 8 类可机判违规——日期戳、署名头、被注释掉的代码、装饰线/emoji、无主 TODO、禁用词与符号、过程叙事、`@param` 与声明不符；`references/rules.example.json` 是规则模板，`ruleRefs` 把每条规则挂到项目条文编号，评审 issue 能引用条文而不是「我觉得」。
-- **`--diff REF` 只查新增行**：存量先不背锅，新增必须先清。这是「注释总是不遵循规范」真正的落点——只清一次存量、不接新增，过两周又长回来。
+- **`--diff REF` 只查新增行**：已有先不背锅，新增必须先清。这是「注释总是不遵循规范」真正的落点——只清一次已有、不接新增，过两周又长回来。
 - **接进流水线**：`omd-execute` 写作时就套注释四类硬约束、改完立即跑机检；`omd-review` 以机检退出码当门禁（作者自述不算证据，issue 必须带条文编号）；`omd-verify` 把机检结果列为「已完成」的证据之一。
 - **优先级写死**：仓库自带检查器（如 `code-hygiene`）优先，本检查器只补它没覆盖的项，不重复造。
 - **测试**：`tests/run.mjs` 增加 `comment_lint.py --selftest`（20 个断言，覆盖 8 条规则、误报防护——中文散文里的 `;{}`、分节标题里的 `──`、Doxygen 的 `@{`/`@}`——以及 `--diff` 的中文名/空格名/子目录/未跟踪新文件四种情况）。
-- **实测**：在真实工程上跑存量，直角引号、装饰线、日期戳各有数百/数十处——存量违规是真实存在的，新增用 `--diff` 卡住即可。
+- **实测**：在真实工程上跑已有，直角引号、装饰线、日期戳各有数百/数十处——已有违规是真实存在的，新增用 `--diff` 卡住即可。
 - **计数**：37 → 38 个 skill；`README` / `README.zh` / `preset.yml` / `cordis.patch.yml` / `docs/ARCHITECTURE.md` / `docs/RELEASE.md` 同步。
-- **persona 内置“禁用 到 替代”清单**：不靠 skill 触发、不等用户要求，每轮请求都渲染——对偶拔高、自我更正、空转连接、客服腔、拔高收尾、抽象名词、两字缩写、形容词顶数字，各给替代写法；`agent.cordis.yml` 与 `cordis.patch.yml` 两处同文，`preset-contract` 增两条断言防丢失。
+- **persona 内置“禁用 到 替代”清单**：不靠 skill 触发、不等用户要求，每轮请求都渲染——对偶空泛、自我更正、空转连接、客服腔、空泛收尾、抽象名词、两字缩写、形容词顶数字，各给替代写法；`agent.cordis.yml` 与 `cordis.patch.yml` 两处同文，`preset-contract` 增两条断言防丢失。
 - **禁用符号入 persona**：分段符号、序号圈字、装饰符号、双箭头与方向箭头一律不用；章节引用写“第 2.1 节”，因果写“因此”，方向写“到、来自、上、下”。`comment_lint.py` 的规则模板同步扩了 `bannedChars`。
 
 ## 0.5.5 — 2026-11-28
@@ -156,8 +165,8 @@ P0 三条落地：技能正文改用检查认的词，检查器与测试共用�
 
 补「排序」这一层：多个问题争资源时先打哪个。
 
-- 新技能 `omd-contradictions`：把局面拆成 A ↔ B 张力对，用证据认领唯一主线，定矛盾的主要方面，写转化信号，按矛盾性质匹配解法。填的是现有思考技能的空白——`deep-analyze` 铺开但不排序，`ultrathink` 穷举但不分主次。
-- 只取通用方法论层（主次、转化、具体问题具体分析），不含任何政治语境。反空泛化：判据带不出来标 `[待验证]` 先查；禁止同时认领多个主线；转化信号必须写下来定期回看。
+- 新技能 `omd-contradictions`：把局面拆成 A ↔ B 张力对，用证据选定唯一主线，定矛盾的主要方面，写转化信号，按矛盾性质匹配解法。填的是现有思考技能的空白——`deep-analyze` 铺开但不排序，`ultrathink` 穷举但不分主次。
+- 只取通用方法论层（主次、转化、具体问题具体分析），不含任何政治语境。反空泛化：判据带不出来标 `[待验证]` 先查；禁止同时选定多个主线；转化信号必须写下来定期回看。
 - 与 `decision-record` 的推翻条件联动：主线变了，基于旧主线的决策要重估。
 
 ## 0.4.7 — 2026-11-22

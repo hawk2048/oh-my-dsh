@@ -41,7 +41,7 @@
 - **引用是硬字段**：完整 URL + 日期 + 来源类型枚举，裸域名判 0。
 - **承重引用开页核对**：链接能打开不算数，要确认内容支撑结论。
 - **单源标 `single-source`，社区来源支撑决策级结论标 `high-risk`。**
-- **固定六章骨架，缺章不合格**；复杂度分档（light 档不产出完整报告）。
+- **固定六章结构，缺章不合格**；复杂度分档（light 档不产出完整报告）。
 
 ### 3. industry-research · 已核（同名歧义多）
 
@@ -56,7 +56,7 @@
 可迁移机制：
 
 - **四层证据分层，禁止越级**：搜索结果 → 来源材料 → 推理（显式标注）→ 结论（置信度匹配证据质量）。
-- **A/B/C 证据级 + 5 个独立证据家族三角验证**；同一家族的多个信号只算一个。
+- **A/B/C 证据级 + 5 个独立证据家族三方面核对**；同一家族的多个信号只算一个。
 - **证据 schema 必填**：来源类型枚举、核实状态（仅检索到 / 已开页 / 已交叉）、独立性说明。
 - **时效规则**：>180 天视为陈旧，不能单独支撑当前判断。
 - **反证三问**：什么证据能证明它错？查过没有？没找到是因为结论硬，还是数据拿不到？
@@ -113,7 +113,7 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 |---|---|---|
 | `blader/humanizer` | 64k★ MIT 已核 | 模式**按强度排序**：强信号单次即改，弱信号同段凑够才改；工作流固定「标 tell → 起草 → 复检」；结论是「结构习惯比词表更持久」 |
 | `MrGeDiao/shuorenhua` | 2.4k★ MIT 已核 | **可脚本化的判定从 judge 手里拿走**（句长离散度、破折号密度、留存率）；阈值必须在自己语料上标定；设误杀率门禁 |
-| `Weizhena/Deep-Research-skills` | 2.5k★ MIT 已核 | 调研编译成两个机器可读契约（大纲 + 字段），每条产出过 `validate_json.py` 才算完成，不确定值填「[不确定]」并登记 |
+| `Weizhena/Deep-Research-skills` | 2.5k★ MIT 已核 | 调研编译成两个机器可读约定（大纲 + 字段），每条产出过 `validate_json.py` 才算完成，不确定值填「[不确定]」并登记 |
 | `tonyazhuuki/deep-research-skill` | 32★ MIT 已核 | 证据评鉴拆两根轴（因果是否成立 / 强度与适用性），置信度不足自动追加一轮深挖（≤2 轮），引用由脚本真去查库 |
 | `ruanyf/document-style-guide` | 13k★ 已核（许可证未核到） | 中文句长/段长/标题层级的硬数字：单句 >40 字不可接受，段落 ≤7 行，尽量避免四级标题 |
 | `Leonxlnx/unlazy` | 4.3k★ 仅元数据 | 给每个叶子节点分配完整时间预算，用结构对抗提前收尾 |
@@ -130,7 +130,7 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 | 证据编号 + 来源分级 + 去重 + 时效 | research-copilot、industry-research | ✅ | `report-rules.md` 第 1–3 节 |
 | 反证四段式 + 诚实空手离场 | huashu-report、industry-research | ✅ | `report-rules.md` 第 4 节 |
 | 承重引用开页核对 | deep-research-plus | ✅ | `report-rules.md` 第 3 节 |
-| 六章骨架 + 缺章不合格 | deep-research-plus | ✅ | `report-rules.md` 第 5 节 |
+| 六章结构 + 缺章不合格 | deep-research-plus | ✅ | `report-rules.md` 第 5 节 |
 | 大纲必须含反方条目，否则拦下 | deep-research-plus | ✅ | `SKILL.md` 第 3 步结构闸 + `report-rules.md` 第 4 节 |
 | 来源数下限按档位定 | deep-research-plus、research-copilot | ✅ | `SKILL.md` 第 0 步（brief 3 / standard 6 / comprehensive 12） |
 | 补「机制层 + 文献定位层」治太干 | huashu-report | ✅ | `rubric.md` D2 与 `SKILL.md` 报告硬规则 |
@@ -146,7 +146,7 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 | 连词密度不设全局阈值 | shuorenhua 实测反例 | ✅（反向采纳）| `report-style.md` T3 |
 | 机器检查脚本化 | deep-research-plus、shuorenhua | ✅ | `report_lint.py` |
 | 检查外置成 CLI 退出码全流程 | deep-research-plus | ❌ | 依赖外部脚本，DSH 内无对应能力；改用 lint 退出码做单点闸 |
-| 契约文件 + validate_json 全流程 | Weizhena | ❌ | 与 omd-research 子代理分工重复，收益低于复杂度 |
+| 约定文件 + validate_json 全流程 | Weizhena | ❌ | 与 omd-research 子代理分工重复，收益低于复杂度 |
 | 红队/蓝队/仲裁四角色 | industry-research | ❌ | 单份报告成本过高；已用「反证段 + 评估者」覆盖 |
 | 研报精读 playbook | fxbaogao | ❌ | 依赖发现报告站点 API，非通用 |
 | 四种格式同源导出 | research-copilot | ❌ | 交付格式另有 office-* 技能负责 |
@@ -155,7 +155,7 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 
 能强化 `omd-autoresearch` 的是四类机制，不是四个 skill：
 
-1. **篇幅与骨架先定**（industry-research、deep-research-plus）→ 治「太长」。
+1. **篇幅与结构先定**（industry-research、deep-research-plus）→ 治「太长」。
 2. **证据编号与来源分级**（research-copilot、industry-research、huashu）→ 治「不可信」。
 3. **反证层与机制层**（huashu、industry-research）→ 治「太干」，这是最反直觉的一条：加一层解释，比加形容词有效。
 4. **机器检查 + 分级处置**（shuorenhua、blader、ruanyf）→ 治「AI 腔」，且不会误杀正常文本。

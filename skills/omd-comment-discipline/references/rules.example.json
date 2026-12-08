@@ -6,7 +6,7 @@
     "  2. wording.bannedWords / bannedChars：抄规范里的禁用词与禁用符号表；",
     "  3. process-narrative.words：抄规范里「过程事实不进代码」的判定词；",
     "  4. includeExtensions / excludeDirs / excludeGlobs：限定到本仓库真正要管的目录。",
-    "规则默认 severity：error 计入退出码，warn 只报告。存量多时先把存量规则降成 warn，只对 --diff 的新增行卡 error。"
+    "规则默认 severity：error 计入退出码，warn 只报告。已有多时先把已有规则降成 warn，只对 --diff 的新增行卡 error。"
   ],
   "version": 1,
   "project": "example-project",

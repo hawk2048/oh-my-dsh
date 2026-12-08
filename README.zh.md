@@ -35,7 +35,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 ## 为什么用 oh-my-dsh
 
 - **零配置**——一条 `dsh plugin add` 装好全部；bundle 自注册，无需安装向导。
-- **Team 优先编排**——默认走 DSH 原生的共享任务板（`team_task_*`：写作用域、依赖关系、带 revision 的 CAS 认领），子代理共享同一工作区并行干活；没有任务板时退回标准五阶段流水线（`team-plan → team-prd → team-exec → team-verify → team-fix`），构建在 DSH 原生 `workflow` 上。
+- **Team 优先编排**——默认走 DSH 原生的共享任务板（`team_task_*`：写作用域、依赖关系、带 revision 的 CAS 选定），子代理共享同一工作区并行干活；没有任务板时退回标准五阶段流水线（`team-plan → team-prd → team-exec → team-verify → team-fix`），构建在 DSH 原生 `workflow` 上。
 - **自然语言交互**——说清需求即可，38 个 `omd-*` skill 自动加载，无需记命令。
 - **自动并行**——复杂任务扇出到并行 `subagent`。
 - **持久执行**——Ralph / Autopilot / Ultragoal 不达验证完成不罢休（原生 `ralph` 循环 + `goal` 跨轮目标）。
@@ -93,7 +93,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 | 金字塔结构化表达（结论先行 + MECE） | [`omd-pyramid`](skills/omd-pyramid/SKILL.md) | 纯表达纪律 + `dsh-ui` 层级映射（genui） |
 | 第一性原理（从事实重建） | [`omd-first-principles`](skills/omd-first-principles/SKILL.md) | 还原到可验证事实，再往上推 |
 | 抓主要矛盾（先解决哪个） | [`omd-contradictions`](skills/omd-contradictions/SKILL.md) | 证据排主次 + 盯它何时转化 |
-| 红队质疑（方案挑毛病） | [`omd-challenge`](skills/omd-challenge/SKILL.md) | 钢人化 → 攻击面 → 结论 |
+| 红队质疑（方案挑毛病） | [`omd-challenge`](skills/omd-challenge/SKILL.md) | 最强版本复述 → 攻击面 → 结论 |
 | 事后复盘 | [`omd-postmortem`](skills/omd-postmortem/SKILL.md) | 时间线 → 分层根因 → 护栏 |
 | 决策记录（ADR） | [`omd-decision-record`](skills/omd-decision-record/SKILL.md) | 候选、依据、推翻条件 |
 | 运行时观测（实际在跑什么） | [`omd-observe`](skills/omd-observe/SKILL.md) | 进程参数 > 配置；磁盘配置 ≠ 生效配置 |

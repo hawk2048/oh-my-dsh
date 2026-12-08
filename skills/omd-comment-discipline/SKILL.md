@@ -1,6 +1,6 @@
 ---
 name: omd-comment-discipline
-description: "注释纪律：写注释前先取仓库条文，写完用可复用检查器机检（日期戳/署名/死代码/装饰线/无主 TODO/用词/参数契约），把「注释规范」变成退出码。适用于「注释总是不遵循编码规范」。触发词：comment-discipline / 注释规范 / 注释不合规 / 注释审查 / comment lint / 编码规范。"
+description: "注释纪律：写注释前先取仓库条文，写完用可复用检查器机检（日期戳/署名/死代码/装饰线/无主 TODO/用词/参数约定），把「注释规范」变成退出码。适用于「注释总是不遵循编码规范」。触发词：comment-discipline / 注释规范 / 注释不合规 / 注释审查 / comment lint / 编码规范。"
 ---
 
 # oh-my-dsh · Comment-discipline 注释纪律
@@ -19,7 +19,7 @@ description: "注释纪律：写注释前先取仓库条文，写完用可复用
 |:---|:---|:---|
 | 条文不在加载面 | 规范在 `docs/`/`standards/` 里，不读就写 | 第 1 步：写之前先定位条文，把编号写进任务里 |
 | 判定靠人眼 | 每次评审都重新争论「这算不算违规」 | 第 3 步：机检给退出码，人只判机判不了的 |
-| 只对存量清过一次 | 改完没人重跑，新代码继续长 | 第 4 步：接进 execute / review / verify / 提交钩子 |
+| 只对已有清过一次 | 改完没人重跑，新代码继续长 | 第 4 步：接进 execute / review / verify / 提交钩子 |
 
 ## 第 1 步 · 先取条文（别凭记忆）
 
@@ -36,7 +36,7 @@ description: "注释纪律：写注释前先取仓库条文，写完用可复用
 
 一条注释唯一的判定标准：**删掉它，下一个维护者会不会做错事。** 会 ⇒ 必须写；不会 ⇒ 不要写。
 
-- **必写**：契约（参数/返回/失败条件/所有权）、易错点（单位/倍率/哨兵值/字节序/线程约束）、决策依据、生命周期。
+- **必写**：约定（参数/返回/失败条件/所有权）、易错点（单位/倍率/哨兵值/字节序/线程约束）、决策依据、生命周期。
 - **不写**：复述代码（`i++; // i 自增`）、变更日志、署名与日期、被注释掉的旧代码、无主 TODO、emoji 与装饰线。
 - **同提交**：改行为的提交里一起改受影响的注释；注释与代码冲突时以代码为准，并把冲突上报，不留两句互相矛盾的话。
 - **用词与符号**按条文（例：禁用词表里列的字词与直角引号，引用上游原文时标注是引用）。
@@ -50,10 +50,10 @@ description: "注释纪律：写注释前先取仓库条文，写完用可复用
 python3 <skill>/references/comment_lint.py --emit-template .omd/comments.json
 # 或者：mkdir -p .omd && cp <skill>/references/rules.example.json .omd/comments.json
 
-# 2) 只查本次改动的新增行（存量不背锅，先卡新增）
+# 2) 只查本次改动的新增行（已有不背锅，先卡新增）
 python3 <skill>/references/comment_lint.py <路径> --diff HEAD --rules .omd/comments.json
 
-# 3) 全量看存量 / 给 CI
+# 3) 全量看已有 / 给 CI
 python3 <skill>/references/comment_lint.py <路径> --rules .omd/comments.json --json
 ```
 
@@ -72,7 +72,7 @@ python3 <skill>/references/comment_lint.py <路径> --rules .omd/comments.json -
 | `verify` | 把机检结果作为「已完成」证据之一 | 没跑不算完成 |
 | 提交 / CI（可选） | 同一条命令挂 pre-commit 或流水线 | 违规进不了主干 |
 
-只改规范不改门禁，等于没改；只清存量不接新增，过两周又长回来。
+只改规范不改门禁，等于没改；只清已有不接新增，过两周又长回来。
 
 ## 规则 ↔ 条文怎么映射
 
@@ -104,6 +104,6 @@ python3 <skill>/references/comment_lint.py <路径> --rules .omd/comments.json -
 
 - 只读规范不跑机检——规范是建议，退出码才是门禁。
 - 跑一次就宣布合规——改到哪跑到哪。
-- 把 `warn` 当通过且不记录——存量可以 warn，新增必须清。
+- 把 `warn` 当通过且不记录——已有可以 warn，新增必须清。
 - 为了过机检删掉有信息的注释，而不是改写它。
 - 改规范迁就代码——条文与代码冲突时按条文，冲突单独上报。

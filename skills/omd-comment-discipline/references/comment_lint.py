@@ -1069,7 +1069,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--only", help="只跑这些规则，逗号分隔")
     parser.add_argument("--max", type=int, default=0, help="最多报告多少处（0 = 不限）")
     parser.add_argument("--diff", nargs="?", const="HEAD", default=None, metavar="REF",
-                        help="只查相对 REF 新增的行（默认 HEAD），存量不背锅")
+                        help="只查相对 REF 新增的行（默认 HEAD），已有不背锅")
     parser.add_argument("--json", action="store_true", help="输出 JSON（给 CI）")
     parser.add_argument("--quiet", action="store_true", help="只打汇总")
     parser.add_argument("--emit-template", nargs="?", const="-", metavar="PATH",

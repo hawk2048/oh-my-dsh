@@ -59,7 +59,7 @@ skill 注册表按 provider 名索引，重名才报错，不同名是相加。�
 | Ralplan | 并行 `subagent` 草案 + 仲裁 `subagent` 收敛 | 多视角独立出草案，再显式裁决分歧 |
 | Research | `web_search`/`web_fetch` + 并行 `subagent` | 每条结论带来源，可交叉验证 |
 | Autoresearch | `goal` + 评估子代理循环 | 评估驱动、有界改进、达标退出 |
-| Ultragoal | `goal` + `todo_write` + checkpoint 工件 | 多子目标 + 台账，跨轮跨会话可恢复 |
+| Ultragoal | `goal` + `todo_write` + checkpoint 工件 | 多子目标 + 清单，跨轮跨会话可恢复 |
 | Pyramid | 纯纪律 + `dsh-ui` 围栏（genui） | 结论先行 / MECE 分组 / 层层支撑的表达结构 |
 | TDD | `pwsh`/`bash` 测试 + `todo_write` | red-green-refactor 由真实命令驱动 |
 | Deepsearch | `grep`/`glob`/`read` | 代码库问题本地定位，证据带 file:line |
@@ -75,7 +75,7 @@ skill 注册表按 provider 名索引，重名才报错，不同名是相加。�
 | Comment-discipline | `python3` 检查器 + `--diff` 只查新增行 | 注释规范从文档变成退出码 |
 | External-context | `web_fetch`/`read` | 仓库外上下文拉取 |
 | Visual-verdict | `read_image` 对比 | 视觉 QA 结构化判定 |
-| Skillify | 写 `SKILL.md` | 从会话沉淀可复用 skill |
+| Skillify | 写 `SKILL.md` | 从会话积累可复用 skill |
 | Wiki | 工作区 markdown | 知识库维护 |
 | Help | `glob`/`read` 实时列清单 | 能力索引（技能/命令总览） |
 | HUD | `dsh-ui` 围栏（genui） | 内联结构化 UI，无需 Client 插件 |
@@ -86,7 +86,7 @@ OMC 的 HUD 是 CLI 状态栏。DSH 是 Web GUI，且已有 `genui` skill 渲染
 
 - 零审批、零 Client 插件、只在本 preset 生效（skill 驱动的行为约定）；
 - 仪表盘就是回答的一部分，随每次阶段完成自然更新；
-- 若未来要**常驻状态栏**（真正的 HUD statusline），那才需要 Client Cordis 插件往 Slot 注册 UI——那是本项目的可选增量，不是当前范围。
+- 若未来要**常驻状态栏**（真正的 HUD statusline），那才需要 Client Cordis 插件往 Slot 注册 UI——那是本项目的可选新增，不是当前范围。
 
 ## 斜杠命令如何随 preset 打包
 

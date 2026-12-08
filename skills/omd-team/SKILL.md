@@ -17,7 +17,7 @@ description: "团队多智能体编排：优先用 DSH 原生共享任务板（t
 
 看本会话有没有 `team_task_create` 这个工具：
 
-- **有** → 走路线 A，原生任务板。这是 DSH 0.2.3 起的默认路径，子代理共享同一工作区、任务带认领与依赖，不会出现"两个子代理改同一个文件"。
+- **有** → 走路线 A，原生任务板。这是 DSH 0.2.3 起的默认路径，子代理共享同一工作区、任务带选定与依赖，不会出现"两个子代理改同一个文件"。
 - **没有** → 走路线 B，`workflow` 脚本。Team 模式未开（可在 GUI 里打开），或老版本框架没有这套原语。
 
 ## 路线 A：原生共享任务板
@@ -29,7 +29,7 @@ description: "团队多智能体编排：优先用 DSH 原生共享任务板（t
 ```
 1. 拆任务：team_task_create(subject, description, write_scopes, blocked_by?)
 2. 派代理：subagent 起子代理，名字立刻用 list_agents 拿到
-3. 认领：子代理 team_task_list(ready=true) → team_task_get → team_task_update(action='claim', expected_revision)
+3. 选定：子代理 team_task_list(ready=true) → team_task_get → team_task_update(action='claim', expected_revision)
 4. 执行：改代码，跑自己的验证
 5. 完成：team_task_update(action='complete', expected_revision)
 ```
@@ -37,7 +37,7 @@ description: "团队多智能体编排：优先用 DSH 原生共享任务板（t
 纪律：
 
 - **先建板再派人**。任务没上板就派代理，等于让它们各自猜范围。
-- **认领必须带 `expected_revision`**。这是 CAS 前置条件，读到的 revision 过期就重读，别硬改。
+- **选定必须带 `expected_revision`**。这是 CAS 前置条件，读到的 revision 过期就重读，别硬改。
 - **`blocked_by` 表达顺序**，不要靠"我晚点再派"。被依赖的任务没完成时，`ready` 为 false，子代理不会抢。
 - **任务板不会唤醒代理**。改任务状态不发消息、不启动空闲代理；要让谁动，就 `send_message`。
 - **收尾等齐**。根代理必须等所有必需的队友结束再给最终答复。
@@ -123,7 +123,7 @@ return { plan, prd, results, final: fixing };
 
 ## 反模式
 
-- 有任务板却仍用 workflow 脚本：白丢认领、依赖和写作用域冲突检测。
+- 有任务板却仍用 workflow 脚本：白丢选定、依赖和写作用域冲突检测。
 - 建了任务板却不写 `write_scopes`：两个子代理改同一个文件，冲突只能事后发现。
 - 把 `expected_revision` 当成可选：不带它就没法做 CAS，并发改同一条任务会静默覆盖。
 - 改完任务状态就以为队友会动：任务板不发消息，要动就 `send_message`。
