@@ -1,5 +1,14 @@
 # 变更记录
 
+## 0.6.6 — 2026-12-08
+
+清掉两个书面语，并顺手修掉参考文档里漏网的旧词。
+
+- **断言 → 检查**：测试文件里说「N 条断言」改成「N 条检查」；persona 的「双重断言」改成「双重表述」；`omd-plain-writing` 里「一句话里做两次断言」改成「一句话里说两件事」。
+- **维度 → 项**：评分表、对比表、澄清表里的「维度」统一改成「项」（`rubric.md`、`deep-interview`、`visual-verdict`、`hud`、`autoresearch` 共 25 处）；「加权维度」改成「按权重逐项」。
+- **参考文档补漏**：`skill-survey.md` 的判据、落盘，`report-rules.md` 与 `rubric.md` 的统计口径，此前只在技能正文清过，参考文档漏了。
+- **词表扩容**：断言、维度收进 `METAPHOR_WARN`，覆盖 74 个词。
+
 ## 0.6.5 — 2026-12-08
 
 修一个由「单一来源」自己造成的覆盖回退，并校正两处已漂的数字。
@@ -23,7 +32,7 @@ persona 不再每轮列出禁用词。禁用词写进每轮上下文，等于每
 
 - **问题**：「禁用词→替代说法」的对照表放在每轮生效的 persona 里，一轮注入 28 个被禁的词与句（对偶句式 3 条、自我更正 2 条、空转连接 4 个、客服腔 2 个、空泛收尾 3 个、抽象名词 7 个、两字缩写 7 个）。同一次会话里，persona 明明写着「闸门→检查」，回复仍反复用了「闸门」。
 - **改法**：persona 只留正向说法——写「确定下来」「着手点」，不写它对应的那个比喻词；写「由脚本检查」「存成文件」，不写两字缩写。禁词清单退到 `omd-plain-writing`（按需加载）和 `report_lint.py`（机器检查）。执行力度没降：文档仍过机检，对话靠正向语域引导。
-- **防回潮**：`tests/vocabulary.test.mjs` 新增一条断言——persona 的写作约束段不得出现任何禁词（词表 60 个，含比喻一档）；`preset-contract.test.mjs` 的标记改成新文案。两处都验证过「塞一个禁词进去就变红」。
+- **防回潮**：`tests/vocabulary.test.mjs` 新增一条检查——persona 的写作约束段不得出现任何禁词（词表 60 个，含比喻一档）；`preset-contract.test.mjs` 的标记改成新文案。两处都验证过「塞一个禁词进去就变红」。
 - **文档同步**：`omd-plain-writing` 开头说明改为「persona 每轮只给正向说法」，并写明原因。
 
 ## 0.6.2 — 2026-12-08
@@ -94,7 +103,7 @@ P0 三条落地：技能正文改用检查认的词，检查器与测试共用�
 - **任务板不唤醒代理**：改任务状态不发消息、不启动空闲代理。要谁动就 `send_message`；根代理必须等齐必需的队友再给最终答复。
 - **退回路线**：会话里没有 `team_task_create` 时（Team 模式关着，或框架没有这套原语），`omd-team` 回到原来的 workflow 五阶段流水线，行为不变。
 - **persona 路由同步**：`agent.cordis.yml` 与 bundle patch 两处同文，团队任务优先原生任务板。
-- **约定测试**：`preset-contract` 增 11 条断言——覆盖行必须按 id、必须带 `defaultEnabled: true` 与 `maxTasks`、不得重复注册服务、team skill 必须驱动任务板且保留回退、persona 两处都要点名 `team_task_*`。
+- **约定测试**：`preset-contract` 增 11 条检查——覆盖行必须按 id、必须带 `defaultEnabled: true` 与 `maxTasks`、不得重复注册服务、team skill 必须驱动任务板且保留回退、persona 两处都要点名 `team_task_*`。
 
 ### 注释规范：从「读一遍规范」变成「跑一条命令拿退出码」
 
@@ -102,10 +111,10 @@ P0 三条落地：技能正文改用检查认的词，检查器与测试共用�
 - **`--diff REF` 只查新增行**：已有先不背锅，新增必须先清。这是「注释总是不遵循规范」真正的落点——只清一次已有、不接新增，过两周又长回来。
 - **接进流水线**：`omd-execute` 写作时就套注释四类硬约束、改完立即跑机检；`omd-review` 以机检退出码当门禁（作者自述不算证据，issue 必须带条文编号）；`omd-verify` 把机检结果列为「已完成」的证据之一。
 - **优先级写死**：仓库自带检查器（如 `code-hygiene`）优先，本检查器只补它没覆盖的项，不重复造。
-- **测试**：`tests/run.mjs` 增加 `comment_lint.py --selftest`（20 个断言，覆盖 8 条规则、误报防护——中文散文里的 `;{}`、分节标题里的 `──`、Doxygen 的 `@{`/`@}`——以及 `--diff` 的中文名/空格名/子目录/未跟踪新文件四种情况）。
+- **测试**：`tests/run.mjs` 增加 `comment_lint.py --selftest`（20 个检查，覆盖 8 条规则、误报防护——中文散文里的 `;{}`、分节标题里的 `──`、Doxygen 的 `@{`/`@}`——以及 `--diff` 的中文名/空格名/子目录/未跟踪新文件四种情况）。
 - **实测**：在真实工程上跑已有，直角引号、装饰线、日期戳各有数百/数十处——已有违规是真实存在的，新增用 `--diff` 卡住即可。
 - **计数**：37 → 38 个 skill；`README` / `README.zh` / `preset.yml` / `cordis.patch.yml` / `docs/ARCHITECTURE.md` / `docs/RELEASE.md` 同步。
-- **persona 内置“禁用 到 替代”清单**：不靠 skill 触发、不等用户要求，每轮请求都渲染——对偶空泛、自我更正、空转连接、客服腔、空泛收尾、抽象名词、两字缩写、形容词顶数字，各给替代写法；`agent.cordis.yml` 与 `cordis.patch.yml` 两处同文，`preset-contract` 增两条断言防丢失。
+- **persona 内置“禁用 到 替代”清单**：不靠 skill 触发、不等用户要求，每轮请求都渲染——对偶空泛、自我更正、空转连接、客服腔、空泛收尾、抽象名词、两字缩写、形容词顶数字，各给替代写法；`agent.cordis.yml` 与 `cordis.patch.yml` 两处同文，`preset-contract` 增两条检查防丢失。
 - **禁用符号入 persona**：分段符号、序号圈字、装饰符号、双箭头与方向箭头一律不用；章节引用写“第 2.1 节”，因果写“因此”，方向写“到、来自、上、下”。`comment_lint.py` 的规则模板同步扩了 `bannedChars`。
 
 ## 0.5.5 — 2026-11-28
@@ -139,7 +148,7 @@ P0 三条落地：技能正文改用检查认的词，检查器与测试共用�
 - **`skill-filesystem` 覆盖改成独立 provider**：带 id 的补丁会整行替换 `config`，用户自己写的 `customSkillDirs`、`includeDefaultRoots`、`providerName`、watch 参数会在装包时被覆盖。现在插一条 `omd-skills`（`providerName: omd`、`includeDefaultRoots: false`、`watch: false`），宿主那一行一个字都不动。技能注册表按 provider 名索引，不同名相加，重名才报错。
 - **开跑前检查**：`omd-execute` 加「影响面 / 不可逆动作 / 怎么算过」三条；`omd-ralph` 加每轮固定动作——风险检查、单一验证执行者、预算核对。
 - **收尾预算核对**：`execute` 收尾读一次本轮 token 用量，超过约定就停下，写清做到哪、还差什么；超出的部分不算完成。
-- **测试**：`tests/preset-contract.test.mjs` 增 4 条断言——`omd-skills` 行存在、只扫包内目录、不覆盖共享的 `skill-filesystem` 行、preset 仍保留自己那行。
+- **测试**：`tests/preset-contract.test.mjs` 增 4 条检查——`omd-skills` 行存在、只扫包内目录、不覆盖共享的 `skill-filesystem` 行、preset 仍保留自己那行。
 - **文档**：`docs/ARCHITECTURE.md` 说明 bundle 形态为什么不能覆盖共享行；`omd-doctor` 与 `docs/RELEASE.md` 的检查项改成看 `omd-skills`。
 
 ## 0.5.1 — 2026-11-27

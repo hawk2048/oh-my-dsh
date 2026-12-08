@@ -40,7 +40,7 @@ description: "HUD：把编排进度渲染成内联 dsh-ui 仪表盘——统计�
 | Team | `steps`（五阶段）+ `table`（阶段→状态）+ `progress` |
 | Autopilot | `stat`（轮次/进度）+ `progress` + `todo` 进度 |
 | Ralph | `stat`（通过/缺陷/轮次）+ `timeline`（fix loop 轨迹） |
-| Deep Interview | `keyvalue`/`table`（维度→已澄清/待澄清）+ `progress`（澄清度） |
+| Deep Interview | `keyvalue`/`table`（项→已澄清/待澄清）+ `progress`（澄清度） |
 | Ralplan | `table`（草案/分歧/结论）+ `stat`（已定/未定） |
 | Research | `table`（结论/证据/来源）+ `stat`（来源计数） |
 | Autoresearch | `stat`（轮次/评分）+ `table`（差距清单） |
@@ -58,7 +58,7 @@ description: "HUD：把编排进度渲染成内联 dsh-ui 仪表盘——统计�
 | Cancel | `table`（对象/动作/结果）+ `callout`（恢复方式） |
 | Minimal-code-discipline | `table`（文件/改动/必要性）+ `stat`（净增删行） |
 | External-context | `table`（来源/关键事实）+ `list`（引用 URL） |
-| Visual-verdict | `table`（维度/期望/实际/通过?）+ `stat`（通过/失败） |
+| Visual-verdict | `table`（项/期望/实际/通过?）+ `stat`（通过/失败） |
 | Skillify | `keyvalue`（新 skill/路径）+ `table`（步骤/触发词） |
 | Wiki | `table`（页面/增改/要点）+ `keyvalue`（知识库路径） |
 | Help | `table`（分类/技能/用途）+ `table`（命令→模式） |
