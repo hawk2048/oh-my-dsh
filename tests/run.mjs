@@ -70,6 +70,9 @@ run('demo-gate.test.mjs', process.execPath, ['tests/demo-gate.test.mjs'], repoRo
 // here, so a new piece of jargon fails CI instead of waiting for a reader to notice.
 run('wordwatch.test.mjs', process.execPath, ['tests/wordwatch.test.mjs'], repoRoot);
 
+// The local install script replaces the hand steps that broke 0.9.0.
+run('install-local.test.mjs', process.execPath, ['tests/install-local.test.mjs'], repoRoot);
+
 // Every skill is read in full each time it loads, so it has a word budget.
 run('skill-budget.test.mjs', process.execPath, ['tests/skill-budget.test.mjs'], repoRoot);
 

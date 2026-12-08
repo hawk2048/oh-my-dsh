@@ -106,6 +106,36 @@ OMC 的 HUD 是 CLI 状态栏。DSH 是 Web GUI，且已有 `genui` skill 渲染
 - 不改宿主动画、不改沙箱/审批、不装可选 provider（codex/claude-code 行保持 `disabled`）。
 - skill 是"行为约定"：它们教代理如何用原生工具编排，而不是替代这些工具。
 
+## 升级与安装的约定
+
+三条约定，都是从一次真实故障里来的：0.9.0 装上去之后，新建会话报
+`agent-preset/invalid: ... never started`，已有会话也开不了口。
+
+**一、换包不等于换 preset。** profile 的 `cordis.patch.yml` 里嵌着一份安装时生成的
+bundle 副本（`# oh-my-dsh preset begin` 到 `# oh-my-dsh preset end`）。它不在 npm 包里，
+换包不会更新它。改了 `agent.cordis.yml` 或 `cordis.patch.yml` 之后必须重新生成这一块，
+否则技能是新的、preset 还是旧的。`scripts/install-local.mjs` 会自动做。
+
+**二、插件行必须写包根。** 插件行的 `name` 只能写 `@deepseek-ai/<包>`，不能写子路径。
+子路径来自旧版 DSH——那时每个工具是一个独立模块；现在工具由包主入口一起注册。
+写错的后果不是这个工具用不了，而是整条 preset 校验失败、所有新会话建不起来。
+`tests/preset-contract.test.mjs` 会拦住；允许列表为空，加名字前先确认宿主真的导出。
+
+**三、规则文档点名模式时用行内代码。** 技能正文要写「不是 X 而是 Y」这类模式名，
+直接写会被自己的零容忍规则判负。包一层反引号即可，检查器扫之前会剥掉行内代码。
+
+安装一律走脚本，不要手敲：
+
+```
+node scripts/install-local.mjs --dry-run      # 看它会改什么
+node scripts/install-local.mjs                # 装内置包
+node scripts/install-local.mjs --tgz x.tgz    # 装指定 tarball
+```
+
+脚本装完自检四项：版本一致、无子路径插件行、preset 块完整、`desired.json` 只有一条记录。
+任何一项不过就返回非 0，不报告成功。DSH 大版本升级后，再跑一次
+`node tests/preset-contract.test.mjs`——宿主导出表变了，旧的子路径行会重新变成炸弹。
+
 ## 从 standard 到 oh-my-dsh 的 diff
 
 | 位置 | standard | oh-my-dsh |
