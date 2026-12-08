@@ -128,5 +128,5 @@ return { plan, prd, results, final: fixing };
 - 把 `expected_revision` 当成可选：不带它就没法做 CAS，并发改同一条任务会静默覆盖。
 - 改完任务状态就以为队友会动：任务板不发消息，要动就 `send_message`。
 - 别把 plan 和 prd 合并成一个代理：plan 管"拆什么"，prd 管"怎么做对"。
-- exec 之间如果有依赖，用 `pipeline` 传前序产物，而不是让它们各自重读仓库。
+- exec 之间如果有依赖，用 `pipeline` 传前序产物。让它们各自重读仓库会浪费上下文。
 - fix loop 必须有上限和"全绿"判断标准，否则无限循环。

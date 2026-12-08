@@ -5,7 +5,7 @@ description: "注释纪律：写注释前先取仓库条文，写完用可复用
 
 # oh-my-dsh · Comment-discipline 注释纪律
 
-一句话：注释规范不是读一遍就算数，而是**先取条文 → 写作时就遵守 → 最后跑机检拿退出码**。
+一句话：注释规范落在三步上——**先取条文 → 写作时就遵守 → 最后跑机检拿退出码**。读一遍不算。
 
 ## 何时用
 
@@ -76,7 +76,7 @@ python3 <skill>/references/comment_lint.py <路径> --rules .omd/comments.json -
 
 ## 规则 ↔ 条文怎么映射
 
-在 `rules.example.json` 的 `ruleRefs` 里把每条规则挂到项目条文编号，评审 issue 就能引用条文而不是「我觉得」：
+在 `rules.example.json` 的 `ruleRefs` 里把每条规则挂到项目条文编号，评审 issue 就能引用条文编号：
 
 | 规则 | 查什么 | 常见条文（示例） |
 |:---|:---|:---|
@@ -105,5 +105,5 @@ python3 <skill>/references/comment_lint.py <路径> --rules .omd/comments.json -
 - 只读规范不跑机检——规范是建议，退出码才是门禁。
 - 跑一次就宣布合规——改到哪跑到哪。
 - 把 `warn` 当通过且不记录——已有可以 warn，新增必须清。
-- 为了过机检删掉有信息的注释，而不是改写它。
+- 为了过机检而删掉有信息的注释，等于把问题藏起来。
 - 改规范迁就代码——条文与代码冲突时按条文，冲突单独上报。

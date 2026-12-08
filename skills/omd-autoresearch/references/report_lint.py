@@ -38,6 +38,10 @@ JUDGE_BANNED = {
         r"不在于[^。，；！？\n]{2,24}[，,]?\s*而在于",
         r"不(仅仅|只是|单)[^。，；！？\n]{2,24}[，,]?\s*更是",
         r"真正的[^。，；！？\n]{0,12}不是[^。，；！？\n]{2,20}[，,]?\s*(而)?是",
+        # 跨句拆分：这不是 X。它意味着 Y（humanizer §1 的 split-across-sentences）
+        r"不(是|意味着)[^。\n]{2,24}。\s*(而是|这意味着|它意味着|这只是)",
+        # 反序：X，而不是 Y（正序已覆盖，反序此前只按「不是」计数）
+        r"[^。，；！？\n]{2,20}[，,]\s*而不是[^。，；！？\n]{2,20}",
     ],
     "自我更正元叙述": [
         r"前面(说|提|写)错",
@@ -189,12 +193,14 @@ def struck_out(text: str, start: int, end: int, term=None) -> bool:
 
 
 def parallelism_allowed(n: int) -> int:
-    """对偶句豁免额度（含术语定义 1 处 + 论证骨架 1 处）。"""
-    if n < 300:
-        return 1
-    if n < 1000:
-        return 2
-    return max(2, n // 300)
+    """对偶句额度：零。
+
+    「不是 X，而是 Y」先否定一个没人主张的说法，再抬高后半个判断，读起来像在
+    论证，其实没增加信息。这类句式没有「少量可以」的档位——出现过一次就是在教
+    读者这个腔调，所以不按篇幅给额度。引用原文、讨论句式本身（规则文档的围栏）
+    走 is_quoted_pattern / --doc 的围栏剥离，不占额度。
+    """
+    return 0
 
 
 def is_quoted_pattern(text: str, start: int, end: int) -> bool:
@@ -297,6 +303,9 @@ def main() -> int:
         raw = sys.stdin.read()
     else:
         raw = open(args.path, encoding="utf-8").read()
+    if args.doc:
+        # 规则文档用围栏展示反例；围栏里的内容是被讨论的对象，不是要模仿的写法。
+        raw = re.sub(r"```[\s\S]*?```", "", raw)
     text = strip_code(raw)
     n = len(CN_CHAR.findall(text)) or 1
     per1000 = 1000.0 / n
