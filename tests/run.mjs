@@ -60,6 +60,10 @@ run('preset-contract.test.mjs', process.execPath, ['tests/preset-contract.test.m
 // apart is how AI-flavoured wording grows back after a cleanup).
 run('vocabulary.test.mjs', process.execPath, ['tests/vocabulary.test.mjs'], repoRoot);
 
+// Discovery layer: flag words that are rare in general Chinese but keep appearing
+// here, so a new piece of jargon fails CI instead of waiting for a reader to notice.
+run('wordwatch.test.mjs', process.execPath, ['tests/wordwatch.test.mjs'], repoRoot);
+
 // The writing checker and the evidence checker ship with omd-autoresearch, and
 // the comment checker ships with omd-comment-discipline. Their self tests need a
 // python3 on PATH; when there is none this guard says so instead of failing,

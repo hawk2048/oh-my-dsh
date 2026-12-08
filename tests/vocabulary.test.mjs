@@ -146,5 +146,16 @@ failed += report(
   '把「禁用词→替代」改成只写替代说法：写「确定下来」，不写它对应的那个比喻词。'
 );
 
+// The block works because it carries observable examples, not because it states a
+// principle. Abstracting it further ("write plainly") would remove the only signal
+// the model can act on, so shrinking the example set is a regression too.
+const exampleBlock = personaBlock(readFileSync(join(repoRoot, 'agent.cordis.yml'), 'utf8'));
+const examples = [...exampleBlock.matchAll(/「([^」]{2,12})」/g)].map((m) => m[1]);
+failed += report(
+  `persona keeps its positive examples (${examples.length} found, need ≥10)`,
+  examples.length >= 10 ? [] : [`当前只有 ${examples.length} 个：${examples.join('、') || '无'}`],
+  '正向例子是模型唯一能照做的依据；删成一句抽象原则，约束就失效了。'
+);
+
 console.log(`\nvocabulary: ${failed === 0 ? 'ok' : `${failed} failed`} (${skills.length} skills)`);
 process.exit(failed === 0 ? 0 : 1);
