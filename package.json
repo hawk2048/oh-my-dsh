@@ -1,6 +1,6 @@
 {
   "name": "@hawk2048/oh-my-dsh",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "说清需求，它自己走完规划、动手、评审、验证：38 个编排技能 + 20 条 /omd-* 命令，敲 /omd 就有菜单。",
   "type": "module",
   "main": "index.js",

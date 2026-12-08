@@ -92,6 +92,32 @@ FALSE_POSITIVE_GUARD = [
     r"心智(模型|发育|障碍)", r"势能(转化|守恒|势能面)",
 ]
 
+# 按词分档的误杀防护：白名单不能全局生效，否则「入库」附近的「闭环」也会被放行。
+# 只有这个词本身落在字面语境里才作废——行业标准名（链路追踪）、仓储实义（盘点）。
+TERM_GUARDS = {
+    "链路": [
+        r"链路(追踪|拓扑|诊断|压测|监控|分析)",   # 分布式追踪的行业标准名
+        r"(服务|调用)链路",
+    ],
+    "盘点": [
+        r"盘点(差异|单|表|任务|结果|记录|报告)",
+        r"盘点[^。\n]{0,10}(库区|库位|实物|库存|仓库|SKU)",
+        r"(入库|出库|库存|仓储|库位|库区|仓库|资产|期末|月度|年度|例行|全面)[^。\n]{0,8}盘点",
+    ],
+    # 「设备每 8 小时自检一次」是设备自检，任何读者都读得懂；被禁的是「先自检一遍
+    # 再交」这种内部流程简称。只放行有明确字面主语或周期的用法。
+    "自检": [
+        r"(设备|机器|仪器|开机|上电|整机|每日|每月|定期|自动)[^。\n]{0,8}自检",
+        r"自检(周期|记录|报告|项|表)",
+    ],
+    # 「统计口径」是财务与统计的固定说法（口径 = 统计标准），与「把三家的口径拉齐」
+    # 这种省略了中心语的内部简称不是一回事。只放行带限定语的搭配。
+    "口径": [
+        r"(统计|数据|财务|考核|指标|价格|收入|成本|市值)[^。\n]{0,3}口径",
+        r"口径(不一致|不同|变化|调整|切换)",
+    ],
+}
+
 # ---------------------------------------------------------------- 提示项
 
 WARN_TICS = {
@@ -137,6 +163,10 @@ SENT_SPLIT = re.compile(r"[。！？；\n]+")
 CN_CHAR = re.compile(r"[\u4e00-\u9fff]")
 NUM = re.compile(r"\d+(?:\.\d+)?%?|\d+\.\d+|"
                  r"[一二三四五六七八九十百千万亿]+(?:个|家|元|万|亿|%|年|月|倍|人|页|天)")
+# 「一个前提」「一项动作」是冠词，不是数据。把它们算进数字密度，通篇空话的稿子
+# 也能凑够密度（实测 171 字里 12 个「一个」→ 70/千字，判 PASS）。只放行冠词形态，
+# 带量级的数字（十个、三万人、两家）照旧计数。
+INDEFINITE = re.compile(r"一(?:个|家)")
 VISUAL_LINE = re.compile(r"^\s*(\||\s*[-*+]\s|\d+\.\s|>\s|```|!\[)")
 
 
@@ -146,10 +176,16 @@ def strip_code(text: str) -> str:
     return re.sub(r"`[^`\n]+`", "", text)
 
 
-def struck_out(text: str, start: int, end: int) -> bool:
-    """上下文白名单：命中即不计数。"""
+def struck_out(text: str, start: int, end: int, term=None) -> bool:
+    """上下文白名单：命中即不计数。
+
+    `term` 是命中的那个词。给了就同时查它的专属白名单（TERM_GUARDS），
+    否则「链路追踪」「盘点差异单」这类字面用法会被当成黑话误杀。
+    """
     ctx = text[max(0, start - 8): end + 8]
-    return any(re.search(p, ctx) for p in FALSE_POSITIVE_GUARD)
+    if any(re.search(p, ctx) for p in FALSE_POSITIVE_GUARD):
+        return True
+    return bool(term) and any(re.search(p, ctx) for p in TERM_GUARDS.get(term, ()))
 
 
 def parallelism_allowed(n: int) -> int:
@@ -238,6 +274,9 @@ def main() -> int:
     ap.add_argument("--doc", action="store_true",
                     help="文档模式：跳过 AI 腔/加粗密度。用于检查技能文档自身——"
                          "规则表必须引用禁词，密度指标对它无意义。")
+    ap.add_argument("--sample", action="store_true",
+                    help="示范模式：取消对偶句豁免额度。技能里写着「✓ 这样写」的句子只有一两句，"
+                         "按篇幅给的额度会把单句对偶放行，而示范正是模型要照抄的东西。")
     ap.add_argument("--dump-vocab", action="store_true",
                     help="只导出词表（JSON）供其它检查复用，不检查文件。"
                          "tests/vocabulary.test.mjs 用它保证词表只有一份真源。")
@@ -280,7 +319,7 @@ def main() -> int:
         hits = []
         for pat in pats:
             for m in re.finditer(pat, text):
-                if struck_out(text, m.start(), m.end()):
+                if struck_out(text, m.start(), m.end(), pat):
                     continue
                 hits.append(m.group(0)[:26])
         ban_detail[label] = hits
@@ -289,7 +328,8 @@ def main() -> int:
     ban_detail["对偶转折句"] = [t for _, _, t in dual_spans]
     ban_total = sum(len(v) for v in ban_detail.values())
     metrics["禁句总数"] = ban_total
-    metrics["对偶句豁免额度"] = parallelism_allowed(n)
+    # 示范模式零额度：一段示范里出现一句对偶，就是模型会被教出来的那句。
+    metrics["对偶句豁免额度"] = 0 if args.sample else parallelism_allowed(n)
 
     dual = len(dual_spans)
     if dual > metrics["对偶句豁免额度"]:
@@ -322,6 +362,8 @@ def main() -> int:
                 for m in re.finditer(p, text):
                     if is_quoted_pattern(text, m.start(), m.end()):
                         continue  # 引用他人的原话不改写
+                    if struck_out(text, m.start(), m.end(), p):
+                        continue  # 字面用法（链路追踪、盘点差异单）不是黑话
                     hits.append(m.group(0))
             return hits
 
@@ -339,7 +381,10 @@ def main() -> int:
             warns.append({"rule": "工程味偏重", "value": f"{len(soft)} 处",
                           "samples": soft[:4],
                           "fix": "对外报告可换成「检查项 / 关卡 / 一轮」这类日常说法。"})
-        meta = [m.group(0) for p in METAPHOR_WARN for m in re.finditer(p, text)]
+        # 比喻这一档此前直接计数，白名单对它不生效：同一个词在禁句里被放行，
+        # 到这里又被记一次，误杀防护只做了一半。补上同样的两道过滤。
+        meta = [m.group(0) for p in METAPHOR_WARN for m in re.finditer(p, text)
+                if not struck_out(text, m.start(), m.end(), p)]
         if meta:
             warns.append({"rule": "出现比喻或借代", "value": f"{len(meta)} 处",
                           "samples": meta[:4],
@@ -450,7 +495,8 @@ def main() -> int:
     metrics["AI腔/千字"] = round(tic_total * per1000, 2)
     # 引用编号（[S07]）里的数字不算数据，否则一份通篇回指编号的稿子会轻易过数字密度
     text_for_numbers = re.sub(r"\[S\d+\]", " ", text)
-    metrics["数字/千字"] = round(len(NUM.findall(text_for_numbers)) * per1000, 2)
+    numbers = [tok for tok in NUM.findall(text_for_numbers) if not INDEFINITE.fullmatch(tok)]
+    metrics["数字/千字"] = round(len(numbers) * per1000, 2)
     # 表格与列表按「块」计：一张六行表算一处，一组列表算一处
     visuals, prev_kind = 0, None
     for line in raw.splitlines():
@@ -489,6 +535,10 @@ def main() -> int:
                      "加粗过多", "只加粗结论和数字，一段最多一处。", mode="upper")
     warn_density("数字/千字", THRESHOLDS["numbers_per_1000"], True,
                  "数字密度过低（空话多）", "每个论断补数字/时间/金额/人名；补不出的论断删掉。",
+                 # 6/千字 折合「一条数字要摊到 166 字以上」。比这更短的片段判不出
+                 # 密度（技能里「✓ 这是生产关系的重构。」这种一行示范会被判成空话，
+                 # 假阳性）。低于这个长度不判；300 字以上的真实小节照旧查。
+                 min_chars=1000 // THRESHOLDS["numbers_per_1000"] + 1,
                  mode="lower")
     # 短节不判图表密度：200 字的节不该被要求塞一张表
     warn_density("图表/千字", THRESHOLDS["visuals_per_1000"], True,

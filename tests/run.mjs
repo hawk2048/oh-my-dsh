@@ -60,6 +60,12 @@ run('preset-contract.test.mjs', process.execPath, ['tests/preset-contract.test.m
 // apart is how AI-flavoured wording grows back after a cleanup).
 run('vocabulary.test.mjs', process.execPath, ['tests/vocabulary.test.mjs'], repoRoot);
 
+// The `--doc` exemption above is right for rule tables but would also exempt the
+// 「✓ 这样写」 samples — the lines the model is told to copy. This guard runs the
+// real `--strict` gate over those samples, so a skill cannot teach text its own
+// gate rejects.
+run('demo-gate.test.mjs', process.execPath, ['tests/demo-gate.test.mjs'], repoRoot);
+
 // Discovery layer: flag words that are rare in general Chinese but keep appearing
 // here, so a new piece of jargon fails CI instead of waiting for a reader to notice.
 run('wordwatch.test.mjs', process.execPath, ['tests/wordwatch.test.mjs'], repoRoot);

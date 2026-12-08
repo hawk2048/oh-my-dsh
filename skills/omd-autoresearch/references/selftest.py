@@ -84,10 +84,46 @@ def main() -> int:
         # 交付检查走标准输入：任何技能的草稿都能直接过闸，不必先落盘。
         cases.append(("标准输入应能过闸", run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"], GOOD).returncode == 0))
         cases.append(("标准输入里的烂文本应拦下", run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"], BAD).returncode == 1))
+        # 示范模式：取消对偶豁免额度。技能里的「✓ 这样写」往往只有一句，
+        # 按篇幅给额度会把单句对偶放行，而示范正是模型要照抄的东西。
+        cases.append(("示范模式下单句对偶应拦下",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet", "--sample"],
+                                "这不是升级，而是重构。\n").returncode == 1))
+        cases.append(("示范模式不误伤正常短句",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet", "--sample"],
+                                "连接池把 P95 从 820ms 拉到 210ms（n=240）。\n").returncode == 0))
         # 名词化曾经只计入指标、没有规则，等于永远不报。锁住这个回归。
         cases.append(("名词化在 strict 下应拦下",
                       run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"],
                                 "我们对系统进行了优化，对流程进行了调整。\n").returncode == 1))
+        # 数字密度只从 167 字起判：更短的片段折算下来还要求不到一条数字，密度是
+        # 噪声。技能里的「✓ 这是生产关系的重构。」这类一行示范曾被判成「空话多」。
+        # 锁住两头：短示范放过，长段空话照旧拦下。
+        cases.append(("一行示范不因数字密度判负",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"],
+                                "这是生产关系的重构。需求端在收缩。\n").returncode == 0))
+        # 误杀防护按词生效：「链路追踪」是分布式追踪的行业标准名，不能判成黑话；
+        # 借喻用法「完整链路」仍要拦下。全局白名单做不到这件事，会连带放行邻居。
+        cases.append(("链路追踪不算黑话",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"],
+                                "这个服务的链路追踪接好了，P99 从 1.2 秒降到 210 毫秒。\n").returncode == 0))
+        cases.append(("设备自检与统计口径不算外泄",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet"],
+                                "设备每 8 小时自检一次。2024 年后统计口径换过，老报表不能直接比。\n").returncode == 0))
+        cases.append(("内部简称自检与裸口径仍算外泄",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet"],
+                                "先自检一遍再交，把三家的口径拉齐。\n").returncode == 1))
+        cases.append(("完整链路仍算黑话",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet"],
+                                "这条完整链路要重做。\n").returncode == 1))
+        # 「一个前提」「一家公司」是冠词，不是数据。此前它们被算进数字密度，
+        # 171 字空话靠 12 个「一个」就能凑到 70/千字。锁住：冠词不再计数。
+        cases.append(("冠词不算数字",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"],
+                                "这件事有一个前提，每一项都要做到位。\n" * 12).returncode == 1))
+        cases.append(("长段空话仍因数字密度判负",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"],
+                                "部署脚本重写了，回滚步骤也一并加进去。\n" * 12).returncode == 1))
         cases.append(("完好证据清单应通过", run([sys.executable, str(EVID), str(ev_ok), "--report", str(good)]).returncode in (0, 1)))
         cases.append(("重复编号应拦下", run([sys.executable, str(EVID), str(ev_bad), "--report", str(rp_bad)]).returncode == 1))
         cases.append(("断链应拦下", "[S09]" in REPORT_BROKEN and run([sys.executable, str(EVID), str(ev_ok), "--report", str(rp_bad)]).returncode == 1))
