@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-report_lint.py — 报告文字体检器（omd-autoresearch 附带的机器闸门）
+report_lint.py — 报告文字体检器（omd-autoresearch 附带的机器检查）
 
 只查**下限**：水词、AI 腔、句式骨架、密度、篇幅。
 不判断观点对不对、逻辑通不通、数据真不真——那些交给评估子代理与人。
@@ -12,12 +12,12 @@ report_lint.py — 报告文字体检器（omd-autoresearch 附带的机器闸�
     python report_lint.py 节.md --scale 0.6 --quiet  # 节级（短文本放宽密度阈值）
     python report_lint.py 报告.md --json          # 机器可读
 
-退出码：0 = 通过（可含 warning）；1 = 有「判死」项。
+退出码：0 = 通过（可含 warning）；1 = 有「不合格」项。
 
 阈值来源：ruanyf/document-style-guide（句长/段长/标题层级）、
 MrGeDiao/shuorenhua hard_metrics（层次化判定 + 误杀防护思路）、
 blader/humanizer（结构信号优先于词表）。
-阈值未经本地语料标定，一律按「判死 / 报警」两档处置：报警只报数，不判负。
+阈值未经本地语料标定，一律按「不合格 / 提示」两档处置：提示只报数，不判不合格。
 """
 
 import argparse
@@ -25,7 +25,7 @@ import json
 import re
 import sys
 
-# ---------------------------------------------------------------- 判死项
+# ---------------------------------------------------------------- 不合格项
 
 JUDGE_BANNED = {
     # 用户点名禁用，权重最高。逗号可有可无：中文里「不是A而是B」常常不加逗号，
@@ -63,7 +63,7 @@ JUDGE_BANNED = {
 }
 
 # 工程词外泄：工具输出与流程内部词，不该出现在给读者看的正文里。
-# 判定分两档——纯行话直接判死，权衡用词只提示（对外报告可换，内部文档随意）。
+# 判定分两档——纯行话直接判不合格，权衡用词只提示（对外报告可换，内部文档随意）。
 TOOL_LEAK_JUDGE = [r"报警项", r"判死", r"判负", r"落盘", r"跑通", r"卡闸", r"fail\s*掉", r"打了个补丁",
                    r"机器判", r"人判", r"判据", r"口径", r"档位", r"编号制", r"自检"]
 TOOL_LEAK_WARN = [r"闸门", r"拆轮", r"打标", r"跑一遍", r"收口", r"字段", r"条目"]
@@ -114,11 +114,11 @@ NOMINALIZATION = [r"(进行|实现|完成|开展|起到|具有)(了)?(一)?(个|
 
 # 阈值（--scale 只作用于 per_1000 类密度）
 THRESHOLDS = {
-    "sentence_hard": 60,        # 单句 > 60 字：判死
+    "sentence_hard": 60,        # 单句 > 60 字：不合格
     "sentence_warn": 40,        # 单句 40–60 字：报警（ruanyf：>40 不可接受）
-    "para_hard": 300,           # 单段 > 300 字：判死（≈7 行 × 43 字，行宽按手机估）
+    "para_hard": 300,           # 单段 > 300 字：不合格（≈7 行 × 43 字，行宽按手机估）
     "para_warn": 200,           # 单段 200–300：报警
-    "dash_para_hard": 4,        # 单段 —— 数 ≥4：判死
+    "dash_para_hard": 4,        # 单段 —— 数 ≥4：不合格
     "dash_para_warn": 2,        # 单段 —— 数 ≥2：报警
     "bold_per_1000": 8,         # 加粗密度上限
     "tics_per_1000": 8,         # AI 腔词密度上限
@@ -226,7 +226,7 @@ def main() -> int:
     ap.add_argument("--scale", type=float, default=1.0,
                     help="密度阈值缩放，节级检查建议 0.6（只影响密度类阈值，不影响禁句/句长/段长）")
     ap.add_argument("--strict", action="store_true",
-                    help="严格模式：数字密度、图表密度、AI 腔密度、加粗密度不达标也判死。"
+                    help="严格模式：数字密度、图表密度、AI 腔密度、加粗密度不达标也判不合格。"
                          "写报告的语言闸用它；改别人的稿子、做体检时不用。")
     ap.add_argument("--doc", action="store_true",
                     help="文档模式：跳过 AI 腔/加粗密度。用于检查技能文档自身——"
@@ -265,7 +265,7 @@ def main() -> int:
 
     fails, warns, metrics = [], [], {}
 
-    # ---- 判死：点名禁句
+    # ---- 不合格：点名禁句
     ban_detail = {}
     for label, pats in JUDGE_BANNED.items():
         if label == "对偶转折句":
@@ -339,7 +339,7 @@ def main() -> int:
                           "fix": "直接说做了什么：骨架→结构，台账→清单，抓手→着手点，"
                                  "打穿→彻底解决。对外报告里不用比喻。"})
 
-    # ---- 判死：标题层级（一级标题下不得直接出现三级；不鼓励四级及以下）
+    # ---- 不合格：标题层级（一级标题下不得直接出现三级；不鼓励四级及以下）
     heads = [(len(m.group(1)), m.group(2).strip())
              for m in re.finditer(r"^(#{1,6})\s+(.+)$", raw, flags=re.M)]
     if heads:
@@ -361,7 +361,7 @@ def main() -> int:
                           "value": f"最深 {deepest} 级",
                           "fix": "并列内容改用项目列表，少用四级标题。"})
 
-    # ---- 判死：句长 / 段长 / 破折号
+    # ---- 不合格：句长 / 段长 / 破折号
     long_sents = [x for x in sent_lens if x > THRESHOLDS["sentence_hard"]]
     if long_sents:
         fails.append({
@@ -423,7 +423,7 @@ def main() -> int:
 
     nom = sum(len(re.findall(p, text)) for p in NOMINALIZATION)
     metrics["名词化"] = nom
-    # 名词化此前只计入 metrics、没有对应规则，等于永远不报。补上：默认报警，--strict 判死。
+    # 名词化此前只计入 metrics、没有对应规则，等于永远不报。补上：默认报警，--strict 判不合格。
     if nom:
         (fails if args.strict else warns).append({
             "rule": "名词化（把动作写成「进行了…」）",
@@ -458,7 +458,7 @@ def main() -> int:
     metrics["图表/千字"] = round(visuals * per1000, 2)
 
     def warn_density(key, limit, lower_bad, label, fix, min_chars=0, mode="upper"):
-        """密度类阈值默认只报警；--strict 时升级为判死。
+        """密度类阈值默认只报警；--strict 时升级为不合格。
 
         --scale 的方向：上限型（越少越好，如 AI 腔、加粗）用 limit/scale，
         下限型（越多越好，如数字、图表）用 limit*scale。这样 --scale 0.6
@@ -509,7 +509,7 @@ def main() -> int:
         print(f"数字 {metrics['数字/千字']}/千字 · AI腔 {metrics['AI腔/千字']}/千字 · "
               f"禁句 {ban_total} 处（对偶额度 {metrics['对偶句豁免额度']}）")
         for f in fails:
-            print(f"  ✗ [判死] {f['rule']}: {f['value']}  样例 {f.get('samples', '')}")
+            print(f"  ✗ [不合格] {f['rule']}: {f['value']}  样例 {f.get('samples', '')}")
             print(f"           改法：{f['fix']}")
         for w in warns:
             print(f"  ⚠ [报警] {w['rule']}: {w['value']} → {w['fix']}")

@@ -31,11 +31,11 @@
 `github.com/Asaceoo/deep-research-plus-skills` · MIT · 1★ · 作者 Asaceoo
 编排层，把 4 个调研子技能串成流水线。社区验证为零，机制可抄，别当权威。
 
-可执行面（复核补记）：`scripts/drp.py` 为 89.8 KB 的五阶段闸门，`validate_json.py` 两处，`tests/` 下 8 个 pytest 文件，`checklists/` 带通过样本。
+可执行面（复核补记）：`scripts/drp.py` 为 89.8 KB 的五阶段检查，`validate_json.py` 两处，`tests/` 下 8 个 pytest 文件，`checklists/` 带通过样本。
 
 可迁移机制：
 
-- **闸门外置成脚本退出码**：`gate --stage outline|confirm|results|review|report`，0 通过 / 1 违规。
+- **检查外置成脚本退出码**：`gate --stage outline|confirm|results|review|report`，0 通过 / 1 违规。
 - **大纲强制至少 1 条反方条目**（竞品反对、已知缺陷、失效场景），否则拦下。
 - **来源数下限是公式**：档位基数 + 反方加权，只搜一次就落盘会被判违规。
 - **引用是硬字段**：完整 URL + 日期 + 来源类型枚举，裸域名判 0。
@@ -107,7 +107,7 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 | Humanizer-zh | 中文 AI 痕迹，汉化后的规则集 | 未覆盖工程词外泄 |
 | shuorenhua | 中文黑话 + 可脚本化指标 + 标定方法 | 需要自备语料 |
 
-**要不要为「书面 / 口语表达」单独做一个 omd 技能？判断：不单独做。** 现有三处已经覆盖，再加一处会互相打架——写作时的用词规则在 `report-style.md`，事后清理在 `omd-ai-slop-cleaner`，外部机制来自上表三家。真正缺的那一层是语域问题：工具内部词混进给读者的正文（`报警项`、`判死`、`小疤`）。这一层不属于「表达技能」，已经补进 `report-style.md` 的「语域：三类词别混用」和 `report_lint.py` 的工程词检查。
+**要不要为「书面 / 口语表达」单独做一个 omd 技能？判断：不单独做。** 现有三处已经覆盖，再加一处会互相打架——写作时的用词规则在 `report-style.md`，事后清理在 `omd-ai-slop-cleaner`，外部机制来自上表三家。真正缺的那一层是语域问题：工具内部词混进给读者的正文（`报警项`、`不合格`、`小疤`）。这一层不属于「表达技能」，已经补进 `report-style.md` 的「语域：三类词别混用」和 `report_lint.py` 的工程词检查。
 
 | 项目 | 规模 | 抄什么 |
 |---|---|---|
@@ -118,7 +118,7 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 | `ruanyf/document-style-guide` | 13k★ 已核（许可证未核到） | 中文句长/段长/标题层级的硬数字：单句 >40 字不可接受，段落 ≤7 行，尽量避免四级标题 |
 | `Leonxlnx/unlazy` | 4.3k★ 仅元数据 | 给每个叶子节点分配完整时间预算，用结构对抗提前收尾 |
 
-采购判据（本次调研得出）：合格的调研技能至少有 ①机器可校验的产物 schema 或校验脚本 ②不确定如何标注的协议 ③人工审批闸门 ④有阈值的评分表。四条缺两条，基本是提示词空话。
+采购判据（本次调研得出）：合格的调研技能至少有 ①机器可校验的产物 schema 或校验脚本 ②不确定如何标注的协议 ③人工审批检查 ④有阈值的评分表。四条缺两条，基本是提示词空话。
 
 ---
 
@@ -137,15 +137,15 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 | 百分比必须带分母 N | huashu-report | ✅ | `report-rules.md` 第 3 节、第 6 节；`rubric.md` D1 |
 | 引用即硬字段（URL+日期+类型，裸域名不算） | deep-research-plus | ✅ | `report-rules.md` 第 1 节 证据表字段 |
 | 单源 / 社区来源显式标注 | deep-research-plus、research-copilot | ✅ | `report-rules.md` 第 3 节 缺口标注 |
-| 标题层级（一级下不跳三级、少用四级） | ruanyf | ✅ | `report_lint.py` 标题跳级判死 + `report-style.md` 排版表 |
+| 标题层级（一级下不跳三级、少用四级） | ruanyf | ✅ | `report_lint.py` 标题跳级不合格 + `report-style.md` 排版表 |
 | 删除判据 + 附录 ≤10% | huashu-report | ✅ | `report-rules.md` 第 6 节 |
 | 图表标题写结论 + 数据源行 | huashu-report | ✅ | `report-rules.md` 第 6 节 |
 | 分级处置（强信号即改 / 弱信号凑够 / 只报警）| blader/humanizer、shuorenhua | ✅ | `report-style.md` 分级处置 |
-| 对偶句密度判死 + 豁免额度 | shuorenhua、ruanyf | ✅ | `report-style.md` T1-1 |
+| 对偶句密度不合格 + 豁免额度 | shuorenhua、ruanyf | ✅ | `report-style.md` T1-1 |
 | 句长/段长/破折号硬阈值 | ruanyf、shuorenhua | ✅ | `report_lint.py` |
 | 连词密度不设全局阈值 | shuorenhua 实测反例 | ✅（反向采纳）| `report-style.md` T3 |
-| 机器闸门脚本化 | deep-research-plus、shuorenhua | ✅ | `report_lint.py` |
-| 闸门外置成 CLI 退出码全流程 | deep-research-plus | ❌ | 依赖外部脚本，DSH 内无对应能力；改用 lint 退出码做单点闸 |
+| 机器检查脚本化 | deep-research-plus、shuorenhua | ✅ | `report_lint.py` |
+| 检查外置成 CLI 退出码全流程 | deep-research-plus | ❌ | 依赖外部脚本，DSH 内无对应能力；改用 lint 退出码做单点闸 |
 | 契约文件 + validate_json 全流程 | Weizhena | ❌ | 与 omd-research 子代理分工重复，收益低于复杂度 |
 | 红队/蓝队/仲裁四角色 | industry-research | ❌ | 单份报告成本过高；已用「反证段 + 评估者」覆盖 |
 | 研报精读 playbook | fxbaogao | ❌ | 依赖发现报告站点 API，非通用 |
@@ -158,6 +158,6 @@ Humanizer 的汉化版，目标是消除中文文本里的 AI 痕迹。同类的
 1. **篇幅与骨架先定**（industry-research、deep-research-plus）→ 治「太长」。
 2. **证据编号与来源分级**（research-copilot、industry-research、huashu）→ 治「不可信」。
 3. **反证层与机制层**（huashu、industry-research）→ 治「太干」，这是最反直觉的一条：加一层解释，比加形容词有效。
-4. **机器闸门 + 分级处置**（shuorenhua、blader、ruanyf）→ 治「AI 腔」，且不会误杀正常文本。
+4. **机器检查 + 分级处置**（shuorenhua、blader、ruanyf）→ 治「AI 腔」，且不会误杀正常文本。
 
 Xiaobai-Research 未核实，未采纳。若有具体来源，把它补进 `report-style.md` 的误杀防护表即可。
