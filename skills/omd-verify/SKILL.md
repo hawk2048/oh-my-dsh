@@ -27,7 +27,7 @@ description: "验证：宣称完成前先验证——跑测试/构建、对照�
 
 ## 失败则迭代
 
-验证失败不是结束——把失败项回给 `execute`（修）→ `review`（评）→ `verify`（再验），循环直到全绿。这才是 `plan → execute → review → verify` 闭环的意义。
+验证失败不是结束——把失败项回给 `execute`（修）→ `review`（评）→ `verify`（再验），循环直到全绿。这才是 `plan → execute → review → verify` 走完一轮的意义。
 
 ## 与其它阶段的关系
 

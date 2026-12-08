@@ -1,11 +1,11 @@
 ---
 name: omd-deep-interview
-description: "深度访谈：写代码前用苏格拉底式追问澄清需求——用 ask_user_question 在加权维度上收敛模糊想法。需求模糊或有歧义时使用；触发词：deep-interview / 深度访谈 / 先澄清需求 / 需求访谈。"
+description: "深度访谈：写代码前用苏格拉底式追问澄清需求——用 ask_user_question 在加权维度上把模糊想法问清楚。需求模糊或有歧义时使用；触发词：deep-interview / 深度访谈 / 先澄清需求 / 需求访谈。"
 ---
 
 # oh-my-dsh · Deep Interview 需求澄清
 
-在写任何代码之前，用苏格拉底式追问把模糊想法收敛成可执行的规格。对应 OMC 的 Deep Interview 模式。
+在写任何代码之前，用苏格拉底式追问把模糊想法整理成可执行的规格。对应 OMC 的 Deep Interview 模式。
 
 ## 何时用
 
@@ -29,7 +29,7 @@ description: "深度访谈：写代码前用苏格拉底式追问澄清需求—
 ## 提问纪律（用 ask_user_question）
 
 - 每轮最多 2–4 个问题，每个问题给 2–4 个候选选项（可多选），并说明每个选项的取舍。
-- 问题必须**收敛**：问完一轮，维度就从"未知"变"已知"，别原地打转。
+- 问题必须**有进展**：问完一轮，维度就从"未知"变"已知"，别原地打转。
 - 只问**你无法通过检查代码库得到**的用户决策；能在仓库里查出来的事实不要拿去问。
 - 问题要具体，不要"你想要什么？"这种空泛问法——给候选方向。
 - 每个问题带一个稳定 `id`，答案会原样回传。
@@ -38,12 +38,12 @@ description: "深度访谈：写代码前用苏格拉底式追问澄清需求—
 ask_user_question({ questions: [
   { id: 'scope', header: '范围', question: '第一版要覆盖哪些？',
     options: [
-      { label: 'MVP：仅核心闭环', description: '最快验证价值，其余后续迭代' },
+      { label: 'MVP：只做核心流程', description: '最快验证价值，其余后续迭代' },
       { label: '含协作与权限', description: '复杂度明显上升，工期翻倍' }
     ] },
   { id: 'acceptance', header: '验收', question: '怎么算"做完"？',
     options: [
-      { label: '可演示的端到端闭环', description: 'happy path 全通即可' },
+      { label: '可演示的端到端流程', description: 'happy path 全通即可' },
       { label: '测试覆盖 + CI 全绿', description: '质量门槛更高' }
     ] }
 ] })

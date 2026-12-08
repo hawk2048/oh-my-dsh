@@ -1,11 +1,11 @@
 ---
 name: omd-skillify
-description: "技能化：把当前会话里可复用的流程提炼成新的可复用 SKILL.md。触发词：skillify / 把这段流程存成 skill / 沉淀成技能 / 做成可复用 / 记住这套做法。"
+description: "技能化：把当前会话里可复用的流程提炼成新的可复用 SKILL.md。触发词：skillify / 把这段流程存成 skill / 存成技能 / 做成可复用 / 记住这套做法。"
 ---
 
 # oh-my-dsh · Skillify 从会话提取 skill
 
-把本会话里跑通的一套流程，沉淀成可复用的 `SKILL.md`。对应 OMC 的 `skillify` 工具 skill。
+把本会话里跑通的一套流程，整理成可复用的 `SKILL.md`。对应 OMC 的 `skillify` 工具 skill。
 
 ## 何时用
 
@@ -27,7 +27,7 @@ description: "技能化：把当前会话里可复用的流程提炼成新的可
 
 ## 收尾：HUD
 
-用 `omd-hud` 输出提取结果：`keyvalue`（新 skill 名/路径）+ `table`（提取的步骤/触发词）。让「沉淀了什么、怎么触发」一眼可见。
+用 `omd-hud` 输出提取结果：`keyvalue`（新 skill 名/路径）+ `table`（提取的步骤/触发词）。让「存了什么、怎么触发」一眼可见。
 
 ## 反模式
 

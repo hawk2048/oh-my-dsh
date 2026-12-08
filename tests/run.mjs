@@ -55,6 +55,11 @@ function available(cmd, probeArgs) {
 // key) makes every turn of that preset fail at prompt assembly.
 run('preset-contract.test.mjs', process.execPath, ['tests/preset-contract.test.mjs'], repoRoot);
 
+// The skills' own register becomes the model's register, so a skill may not use
+// the vocabulary its report gate bans (variant: the gate and the skills drifting
+// apart is how AI-flavoured wording grows back after a cleanup).
+run('vocabulary.test.mjs', process.execPath, ['tests/vocabulary.test.mjs'], repoRoot);
+
 // The writing checker and the evidence checker ship with omd-autoresearch, and
 // the comment checker ships with omd-comment-discipline. Their self tests need a
 // python3 on PATH; when there is none this guard says so instead of failing,

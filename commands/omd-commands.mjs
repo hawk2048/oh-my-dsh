@@ -91,15 +91,15 @@ const MODES = [
     hint: '<主题>',
     label: '深度访谈',
     skill: 'omd-deep-interview',
-    build: (t) => `请加载 omd-deep-interview skill，对以下想法做深度访谈澄清需求，先收敛出规格再动手：${t}`,
+    build: (t) => `请加载 omd-deep-interview skill，对以下想法做深度访谈澄清需求，先定下规格再动手：${t}`,
   },
   {
     name: 'omd-ralplan',
-    description: '共识规划：多视角并行规划 + 结构化审议，收敛出共识计划',
+    description: '共识规划：多视角并行规划 + 结构化讨论，归并出共识计划',
     hint: '<描述>',
     label: '共识规划',
     skill: 'omd-ralplan',
-    build: (t) => `请加载 omd-ralplan skill，对以下描述做多视角并行规划 + 结构化审议，收敛出共识计划，并用 HUD 输出草案/分歧/裁决概览：${t}`,
+    build: (t) => `请加载 omd-ralplan skill，对以下描述做多视角并行规划 + 结构化讨论，归并出共识计划，并用 HUD 输出草案/分歧/结论概览：${t}`,
   },
   {
     name: 'omd-research',
@@ -163,7 +163,7 @@ const MODES = [
     hint: '<要质疑的方案或判断>',
     label: '红队质疑',
     skill: 'omd-challenge',
-    build: (t) => `请加载 omd-challenge skill，先 steelman 复述以下方案的最强版本，再攻击前提/反例/代价/失败模式/边界五个面，每条质疑写成可验证句式并分级，最后给出裁决：${t}`,
+    build: (t) => `请加载 omd-challenge skill，先 steelman 复述以下方案的最强版本，再攻击前提/反例/代价/失败模式/边界五个面，每条质疑写成可验证句式并分级，最后给出结论：${t}`,
   },
   {
     name: 'omd-postmortem',

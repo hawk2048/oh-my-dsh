@@ -1,6 +1,6 @@
 ---
 name: omd-visual-verdict
-description: "视觉裁决：把截图或渲染输出与参考对照，给出结构化的通过/失败裁决与具体差异。触发词：visual-verdict / 对比截图 / 看下 UI 对不对 / 视觉检查 / 对比这两张图。"
+description: "视觉比对：把截图或渲染输出与参考对照，给出结构化的通过/失败结论与具体差异。触发词：visual-verdict / 对比截图 / 看下 UI 对不对 / 视觉检查 / 对比这两张图。"
 ---
 
 # oh-my-dsh · Visual-verdict 视觉 QA
@@ -23,7 +23,7 @@ description: "视觉裁决：把截图或渲染输出与参考对照，给出结
 
 - 发现视觉缺陷后，转 `omd-debug` 定位代码、`omd-execute` 修。
 - 有设计稿/参考文档时先用 `omd-external-context` 把参考吃进来再比。
-- 修完再跑一遍本判定，形成闭环。
+- 修完再跑一遍本判定，形成完整的一轮。
 
 ## 收尾：HUD
 

@@ -22,7 +22,7 @@ description: "帮助：展示 oh-my-dsh 菜单——全部 omd-* 技能与 /omd-
 ## 与其它模式的关系
 
 - 用户说不清要哪个模式时，先用本 skill 给总览，再按目标推荐具体模式。
-- 装坏了/不生效 → `omd-doctor`；要把新流程沉淀 → `omd-skillify`。
+- 装坏了/不生效 → `omd-doctor`；要把新流程存成技能 → `omd-skillify`。
 
 ## 收尾：HUD
 

@@ -41,7 +41,7 @@ description: "HUD：把编排进度渲染成内联 dsh-ui 仪表盘——统计�
 | Autopilot | `stat`（轮次/进度）+ `progress` + `todo` 进度 |
 | Ralph | `stat`（通过/缺陷/轮次）+ `timeline`（fix loop 轨迹） |
 | Deep Interview | `keyvalue`/`table`（维度→已澄清/待澄清）+ `progress`（澄清度） |
-| Ralplan | `table`（草案/分歧/裁决）+ `stat`（已裁决/未决） |
+| Ralplan | `table`（草案/分歧/结论）+ `stat`（已定/未定） |
 | Research | `table`（结论/证据/来源）+ `stat`（来源计数） |
 | Autoresearch | `stat`（轮次/评分）+ `table`（差距清单） |
 | Ultragoal | `table`（子目标→状态/checkpoint）+ `progress` |
