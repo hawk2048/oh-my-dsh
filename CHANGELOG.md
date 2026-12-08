@@ -1,5 +1,16 @@
 # 变更记录
 
+## 0.9.1 — 2026-12-08
+
+修一个会让新会话建不起来的启动错误。
+
+- **症状**：装 0.9.0 后，新建会话报 `agent-preset/invalid: tool-subagent-list-agents (@deepseek-ai/dsh-tool-subagent-control/list-agents): never started`，已有会话也开不了口。整条 preset 挂不上。
+- **原因**：preset 里有一行 `- id: tool-subagent-list-agents`，指向 `@deepseek-ai/dsh-tool-subagent-control/list-agents` 这个子路径。这行是 0.1.3 写进去的，那时每个工具是独立模块；当前 DSH 的该包只导出包根，`list_agents` 和 `wait_agent`、`send_message`、`interrupt_agent` 一起由主入口注册，子路径不存在，插件永远启动不了，校验失败。
+- **修法**：删掉子路径行，保留 `@deepseek-ai/dsh-tool-subagent-control` 主入口行。`agent.cordis.yml` 与 `cordis.patch.yml` 同步删除。
+- **防线**：`tests/preset-contract.test.mjs` 增加一条检查——插件行必须写包根，不许写 `@deepseek-ai/<pkg>/<子路径>`。带空允许列表。验证过：把子路径行塞回去立刻变红。
+- **连带清理**：本机 `web` profile 里 8 处同样的失效行已删除（先备份）。
+- **测试规模**：102 → 105 项。
+
 ## 0.9.0 — 2026-12-08
 
 合并重复技能、改掉容易撞名的命令、给技能加字数预算。

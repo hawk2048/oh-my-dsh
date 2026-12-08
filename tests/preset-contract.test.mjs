@@ -246,6 +246,40 @@ check(
   patchText.includes('team_task_*')
 );
 
+// 5. Plugin rows must name a package root, not a subpath export.
+//
+// A row like `@deepseek-ai/dsh-tool-subagent-control/list-agents` came from an
+// older DSH where each tool was its own module. The current build exports only
+// the package root (the main entry registers list_agents, wait_agent,
+// send_message and interrupt_agent together), so a subpath row never starts and
+// the whole preset fails to mount:
+//
+//   agent-preset/invalid: tool-subagent-list-agents
+//   (@deepseek-ai/dsh-tool-subagent-control/list-agents): never started
+//
+// That breaks every new session, so it is checked here rather than discovered at
+// startup. Keep the allowlist empty; add a name only after confirming the build
+// that ships it actually exports that subpath.
+const SUBPATH_ALLOW = new Set();
+function subpathRows(source) {
+  return [...source.matchAll(/name:\s*'(@deepseek-ai\/[^']+)'/g)]
+    .map((match) => match[1])
+    .filter((name) => name.split('/').length > 2 && !SUBPATH_ALLOW.has(name));
+}
+for (const [label, source] of [['agent.cordis.yml', text], ['bundle patch', patchText]]) {
+  const hits = [...new Set(subpathRows(source))];
+  check(
+    `plugin rows use package roots, not subpath exports (${label})`,
+    hits.length === 0,
+    hits.length ? `子路径：${hits.join('、')}` : ''
+  );
+}
+check(
+  'the subagent tool stays mounted from its package root',
+  text.includes("'@deepseek-ai/dsh-tool-subagent-control'") &&
+    patchText.includes("'@deepseek-ai/dsh-tool-subagent-control'")
+);
+
 console.log(
   `\npreset-contract: ${failed === 0 ? 'ok' : `${failed} failed`} (${presetPath}, ${patchPath})`
 );
