@@ -15,7 +15,7 @@ description: "自动驾驶：一个主控代理（你）跨目标轮次把单一
 
 ## 核心：goal 工具循环
 
-Autopilot 的地基是 DSH 的 goal 工具——一个**跨多轮持续到完成**的目标，不是单轮内做完。
+Autopilot 的基础是 DSH 的 goal 工具——一个**跨多轮持续到完成**的目标，不是单轮内做完。
 
 ```
 create_goal(objective)  →  [每一轮]  todo_write 推进  →  subagent 委托  →  update_goal 推进  →  完成

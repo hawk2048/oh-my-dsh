@@ -1,75 +1,117 @@
 #!/usr/bin/env node
-// Guard: the skills must not use the vocabulary their own gate bans.
+// Guard: the skills must not use the vocabulary their own gate bans, and the
+// skill files themselves must pass that gate.
 //
-// Why this exists: the skill text is read by the model on every turn of a mode,
-// so its register becomes the register of the output. A skill that says
-// "裁决分歧 / 收敛成共识计划" teaches the model to write reports in that voice,
-// even when the machine gate would flag the same words in a report. The gate and
-// the skills disagreeing is how "AI 味" grows back after a cleanup.
+// Why this exists: skill text is read by the model on every turn of a mode, so
+// its register becomes the register of the output. A skill that says
+// "台账 / 闸门 / 落盘" teaches the model to write that voice even when the report
+// gate would flag the same words. The gate and the skills disagreeing is how
+// AI-flavoured wording grows back after a cleanup.
 //
-// `omd-plain-writing` is excluded on purpose: its whole job is to show the
-// banned word next to the plain replacement, so the word has to appear there.
+// Single source of truth: the word lists come from `report_lint.py --dump-vocab`
+// rather than being copied here. A copied list drifts — the first version of this
+// test missed `裸奔`, which the gate itself flags. When python3 is unavailable the
+// embedded FALLBACK list keeps the check alive and says so.
 //
-// Zero dependencies; reports every hit instead of stopping at the first.
+// `omd-plain-writing` is exempt from the word scan: its job is to show the
+// banned word next to the plain replacement.
 
+import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const skillsDir = join(repoRoot, 'skills');
+const lintPath = join(skillsDir, 'omd-autoresearch', 'references', 'report_lint.py');
 
-/** Formal/legal register plus business jargon the report gate already bans. */
-const BANNED = [
-  '裁决', '仲裁', '审议', '裁定', '研判',
-  '闭环', '沉淀', '打穿', '抓手', '链路', '收口',
-  '颗粒度', '兜底', '赋能', '钉死',
+const PYTHONS = process.platform === 'win32' ? ['python', 'py', 'python3'] : ['python3', 'python'];
+const python = PYTHONS.find((cmd) => spawnSync(cmd, ['--version'], { stdio: 'ignore' }).status === 0);
+
+/** Kept small on purpose: only the words that must never reach a reader. */
+const FALLBACK = [
+  '钉死', '焊死', '锁死', '抓手', '闭环', '赋能', '沉淀', '打通', '链路', '势能',
+  '组合拳', '颗粒度', '顶层设计', '兜底', '压实', '收口', '打穿', '裸写', '裸奔', '贴脸',
+  '报警项', '判死', '判负', '落盘', '跑通', '机器判', '人判', '判据', '口径', '档位', '自检',
 ];
 
-/** Files that legitimately quote a banned word (the "don't write this" table). */
-const EXEMPT = new Set(['omd-plain-writing']);
-
-let failed = 0;
-function check(label, offenders, detail) {
-  console.log(`  ${offenders.length === 0 ? 'PASS' : 'FAIL'}  ${label}`);
-  if (offenders.length > 0) {
-    failed += 1;
-    for (const line of offenders.slice(0, 20)) console.log(`        ${line}`);
-    if (detail) console.log(`        ${detail}`);
+let words = FALLBACK;
+let wordSource = 'built-in fallback';
+if (python) {
+  const dumped = spawnSync(python, [lintPath, '--dump-vocab'], { encoding: 'utf8' });
+  if (dumped.status === 0) {
+    try {
+      const vocab = JSON.parse(dumped.stdout);
+      words = [...new Set([...(vocab.blacklist ?? []), ...(vocab.tool_leak ?? [])])];
+      wordSource = 'report_lint.py --dump-vocab';
+    } catch {
+      /* malformed output falls back to FALLBACK */
+    }
   }
 }
 
-/** @returns {{file: string, line: number, text: string}[]} */
+/** Strip YAML frontmatter: trigger-word lists legitimately mirror user speech. */
+function body(text) {
+  const match = /^---\n[\s\S]*?\n---\n/.exec(text);
+  return match ? text.slice(match[0].length) : text;
+}
+
 function scan(contents) {
   const hits = [];
   for (const { name, text } of contents) {
-    text.split(/\r?\n/).forEach((line, index) => {
-      for (const word of BANNED) {
-        if (line.includes(word)) hits.push(`${name}:${index + 1}: ${word} — ${line.trim().slice(0, 90)}`);
+    body(text).split(/\r?\n/).forEach((line, index) => {
+      for (const word of words) {
+        if (line.includes(word)) hits.push(`${name}: ${word} — ${line.trim().slice(0, 80)}`);
       }
     });
   }
   return hits;
 }
 
-const skillContents = readdirSync(skillsDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && !EXEMPT.has(entry.name))
+function report(label, offenders, detail) {
+  console.log(`  ${offenders.length === 0 ? 'PASS' : 'FAIL'}  ${label}`);
+  if (offenders.length === 0) return 0;
+  for (const line of offenders.slice(0, 15)) console.log(`        ${line}`);
+  if (offenders.length > 15) console.log(`        …还有 ${offenders.length - 15} 处`);
+  if (detail) console.log(`        ${detail}`);
+  return 1;
+}
+
+let failed = 0;
+
+const skills = readdirSync(skillsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
   .map((entry) => ({
     name: entry.name,
     text: readFileSync(join(skillsDir, entry.name, 'SKILL.md'), 'utf8'),
   }));
 
-const commandText = readFileSync(join(repoRoot, 'commands', 'omd-commands.mjs'), 'utf8');
-
-check(
-  'skills do not use the vocabulary their own gate bans',
-  scan(skillContents),
-  '换成日常说法：裁决→结论，仲裁→汇总，审议→讨论，收敛→归并，闭环→走完一轮。'
+failed += report(
+  `skill bodies use none of the gate's banned words (${words.length} words from ${wordSource})`,
+  scan(skills.filter((s) => s.name !== 'omd-plain-writing')),
+  '换成日常说法：台账→清单，闸门→检查，落盘→存成文件，骨架→结构，判据→判断标准。'
 );
-check(
+
+failed += report(
   'slash-command copies use the same vocabulary',
-  scan([{ name: 'commands/omd-commands.mjs', text: commandText }])
+  scan([{ name: 'commands', text: readFileSync(join(repoRoot, 'commands', 'omd-commands.mjs'), 'utf8') }])
 );
 
-console.log(`\nvocabulary: ${failed === 0 ? 'ok' : `${failed} failed`} (${skillContents.length} skills)`);
+// The stronger claim: the skill documents themselves pass the gate they ship.
+if (!python) {
+  console.log('  skip  report_lint.py --doc over skills (no python on this machine)');
+} else {
+  const failures = [];
+  for (const skill of skills) {
+    const file = join(skillsDir, skill.name, 'SKILL.md');
+    const run = spawnSync(python, [lintPath, file, '--doc', '--quiet'], { encoding: 'utf8' });
+    if (run.status !== 0) {
+      const reason = (run.stdout ?? '').split('\n').find((line) => line.includes('✗')) ?? 'FAIL';
+      failures.push(`${skill.name}: ${reason.trim()}`);
+    }
+  }
+  failed += report('every skill file passes report_lint.py --doc', failures);
+}
+
+console.log(`\nvocabulary: ${failed === 0 ? 'ok' : `${failed} failed`} (${skills.length} skills)`);
 process.exit(failed === 0 ? 0 : 1);

@@ -3,7 +3,7 @@ name: omd-doctor
 description: "自检诊断：检查 oh-my-dsh 装得对不对——核对技能目录、/omd-* 斜杠命令与 preset/bundle 挂载——并诊断某个模式为什么没生效。触发词：doctor / 自检 / 诊断 / 为什么没生效 / 检查一下安装 / omd 有问题。"
 ---
 
-# oh-my-dsh · Doctor 自检诊断
+# oh-my-dsh · Doctor 自查诊断
 
 检查 oh-my-dsh 装得对不对、为什么某个模式没生效，并尽量当场修。对应 OMC 的 `omc-doctor`。
 

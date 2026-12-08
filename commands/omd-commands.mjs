@@ -119,11 +119,11 @@ const MODES = [
   },
   {
     name: 'omd-ultragoal',
-    description: '持久多目标：拆解多子目标，带 checkpoint 工件与台账，可恢复可审计',
+    description: '持久多目标：拆解多子目标，带 checkpoint 工件与清单，可恢复可审计',
     hint: '<目标>',
     label: '持久目标',
     skill: 'omd-ultragoal',
-    build: (t) => `请加载 omd-ultragoal skill，把以下大目标拆成多子目标、带 checkpoint 工件与台账持续推进，并用 HUD 输出子目标进度：${t}`,
+    build: (t) => `请加载 omd-ultragoal skill，把以下大目标拆成多子目标、带 checkpoint 工件与清单持续推进，并用 HUD 输出子目标进度：${t}`,
   },
   {
     name: 'omd-pyramid',

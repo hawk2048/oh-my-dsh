@@ -1,6 +1,6 @@
 ---
 name: omd-verify
-description: "验证：宣称完成前先验证——跑测试/构建、对照验收标准、收集证据（小规模内联，大规模/安全走子代理），失败则迭代。作为 plan→execute→review→verify 的最终阶段；触发词：verify / 验证 / 测试 / 检查 / 跑通。"
+description: "验证：宣称完成前先验证——跑测试/构建、对照验收标准、收集证据（小规模内联，大规模/安全走子代理），失败则迭代。作为 plan→execute→review→verify 的最终阶段；触发词：verify / 验证 / 测试 / 检查 / 验证通过。"
 ---
 
 # oh-my-dsh · Verify 验证
@@ -9,7 +9,7 @@ description: "验证：宣称完成前先验证——跑测试/构建、对照�
 
 ## 何时用
 
-- `execute`/`review` 之后，需要证明"真跑通了、真达标了"。
+- `execute`/`review` 之后，需要证明"真验证通过了、真达标了"。
 - 用户说"验证""测试""检查""跑一遍确认"。
 
 ## 验证动作

@@ -220,7 +220,7 @@ def main() -> int:
         pass
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("path")
+    ap.add_argument("path", nargs="?")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--scale", type=float, default=1.0,
@@ -231,7 +231,21 @@ def main() -> int:
     ap.add_argument("--doc", action="store_true",
                     help="文档模式：跳过 AI 腔/加粗密度。用于检查技能文档自身——"
                          "规则表必须引用禁词，密度指标对它无意义。")
+    ap.add_argument("--dump-vocab", action="store_true",
+                    help="只导出词表（JSON）供其它检查复用，不检查文件。"
+                         "tests/vocabulary.test.mjs 用它保证词表只有一份真源。")
     args = ap.parse_args()
+
+    if args.dump_vocab:
+        print(json.dumps({
+            "blacklist": JUDGE_BANNED["生造黑话"],
+            "metaphor": METAPHOR_WARN,
+            "tool_leak": TOOL_LEAK_JUDGE,
+            "tool_leak_warn": TOOL_LEAK_WARN,
+        }, ensure_ascii=False, indent=2))
+        return 0
+    if not args.path:
+        ap.error("需要报告文件路径，或用 - 从标准输入读")
 
     if args.path == "-":
         raw = sys.stdin.read()

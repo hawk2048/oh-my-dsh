@@ -5,7 +5,7 @@ description: "技能化：把当前会话里可复用的流程提炼成新的可
 
 # oh-my-dsh · Skillify 从会话提取 skill
 
-把本会话里跑通的一套流程，整理成可复用的 `SKILL.md`。对应 OMC 的 `skillify` 工具 skill。
+把本会话里验证通过的一套流程，整理成可复用的 `SKILL.md`。对应 OMC 的 `skillify` 工具 skill。
 
 ## 何时用
 

@@ -64,7 +64,7 @@ team-plan → team-prd → team-exec → team-verify → team-fix (loop)
 `workflow` 是团队流水线的首选载体：一个 JS 脚本编排多个子代理，支持 `pipeline`（无阶段屏障的流水线）和 `parallel`（屏障）。每个阶段用一个子代理，产物用结构化 JSON 在阶段间传递。
 
 ```js
-// workflow 脚本骨架（meta 走参数，不是代码）
+// workflow 脚本结构（meta 走参数，不是代码）
 const plan = await agent(
   `你是规划代理。把任务拆成带依赖和验收标准的任务清单。任务：${args.task}`,
   { label: 'team-plan', phase: 'plan', schema: { type: 'object', properties: {
@@ -129,4 +129,4 @@ return { plan, prd, results, final: fixing };
 - 改完任务状态就以为队友会动：任务板不发消息，要动就 `send_message`。
 - 别把 plan 和 prd 合并成一个代理：plan 管"拆什么"，prd 管"怎么做对"。
 - exec 之间如果有依赖，用 `pipeline` 传前序产物，而不是让它们各自重读仓库。
-- fix loop 必须有上限和"全绿"判据，否则无限循环。
+- fix loop 必须有上限和"全绿"判断标准，否则无限循环。
