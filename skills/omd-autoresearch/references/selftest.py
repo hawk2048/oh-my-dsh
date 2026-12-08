@@ -84,6 +84,10 @@ def main() -> int:
         # 交付闸门走标准输入：任何技能的草稿都能直接过闸，不必先落盘。
         cases.append(("标准输入应能过闸", run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"], GOOD).returncode == 0))
         cases.append(("标准输入里的烂文本应拦下", run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"], BAD).returncode == 1))
+        # 名词化曾经只计入指标、没有规则，等于永远不报。锁住这个回归。
+        cases.append(("名词化在 strict 下应拦下",
+                      run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"],
+                                "我们对系统进行了优化，对流程进行了调整。\n").returncode == 1))
         cases.append(("完好证据清单应通过", run([sys.executable, str(EVID), str(ev_ok), "--report", str(good)]).returncode in (0, 1)))
         cases.append(("重复编号应拦下", run([sys.executable, str(EVID), str(ev_bad), "--report", str(rp_bad)]).returncode == 1))
         cases.append(("断链应拦下", "[S09]" in REPORT_BROKEN and run([sys.executable, str(EVID), str(ev_ok), "--report", str(rp_bad)]).returncode == 1))

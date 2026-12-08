@@ -409,6 +409,13 @@ def main() -> int:
 
     nom = sum(len(re.findall(p, text)) for p in NOMINALIZATION)
     metrics["名词化"] = nom
+    # 名词化此前只计入 metrics、没有对应规则，等于永远不报。补上：默认报警，--strict 判死。
+    if nom:
+        (fails if args.strict else warns).append({
+            "rule": "名词化（把动作写成「进行了…」）",
+            "value": f"{nom} 处",
+            "fix": "改回动词：进行了优化→改顺了；进行了分析→分析了；开展了调研→调研了。",
+        })
 
     # ---- 密度
     metrics["中文字数"] = n
