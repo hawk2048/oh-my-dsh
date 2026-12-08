@@ -67,7 +67,7 @@ dsh plugin --profile web add github:hawk2048/oh-my-dsh
 dsh plugin --profile web add @hawk2048/oh-my-dsh
 ```
 
-装完后重启 profile，20 条 `/omd-*` 命令、38 个 skill 与「oh-my-dsh 编排」preset 即全局可用。
+装完后重启 profile，20 条 `/omd-*` 命令、37 个 skill 与「oh-my-dsh 编排」preset 即全局可用。
 
 **agent preset 已包含在上面这条命令里**：preset 是 patch 里的 `preset-oh-my-dsh` 声明行，不再需要第二步。`install.ps1` / `install.sh` 仍会往 `$DSH_HOME/.agent-presets/oh-my-dsh` 复制一份，只对旧版 DSH（读目录的版本）和归档有意义；当前 DSH 不读那个目录，跑完也不会出现 preset。
 

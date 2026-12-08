@@ -54,10 +54,10 @@
       - Something failed, spun, or produced nothing → postmortem (timeline → layered root cause → guards)
       - A decision worth remembering → decision-record (ADR with reversal conditions)
       - "What is actually running?" → observe (process args > config; disk config ≠ live config)
-      - Structure the answer → pyramid (conclusion first, MECE); plain spoken → plain-writing
+      - Structure the answer → pyramid (conclusion first, MECE); plain spoken / de-AI → humanize
       - Code work → tdd, deepsearch, debug (reproduce→isolate→fix→verify), minimal-code-discipline (smallest correct diff), comment-discipline (comments checked by exit code)
       - Ship it → release (version→changelog→tag→artifact); self-check → doctor
-      - Knowledge & utilities → wiki, skillify, remember, external-context, visual-verdict, ai-slop-cleaner, help
+      - Knowledge & utilities → wiki, skillify, remember, external-context, visual-verdict, humanize, help
 
       Default: lead each report with its conclusion (omd-pyramid lists the exceptions);
       prefer parallel subagent delegation; drive every long-running objective through goal

@@ -7,13 +7,13 @@
 
 **说清需求，它自己走完「规划 → 动手 → 评审 → 验证」。** 给 DeepSeek Harness (DSH) 装一层编排技能：写代码走流水线，写报告先落事实、交付前过检查。编排模式取自 [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)，落在 DSH 原生原语（`workflow` / `subagent` / `ralph` / `goal`）之上。
 
-> 38 个技能 + 20 条 `/omd-*` 命令。两种触发方式：**自然语言**（说清需求，代理自动加载对应技能）或 **斜杠命令**（敲 `/omd` 弹出菜单）。
+> 37 个技能 + 20 条 `/omd-*` 命令。两种触发方式：**自然语言**（说清需求，代理自动加载对应技能）或 **斜杠命令**（敲 `/omd` 弹出菜单）。
 
 [English](README.md) | 中文
 
 ## 快速开始
 
-一条命令装好全部 38 个 skill + 20 条 `/omd-*` 命令 +「oh-my-dsh 编排」preset（等价 OMC 的插件市场安装）：
+一条命令装好全部 37 个 skill + 20 条 `/omd-*` 命令 +「oh-my-dsh 编排」preset（等价 OMC 的插件市场安装）：
 
 ```sh
 dsh plugin --profile web add github:hawk2048/oh-my-dsh
@@ -36,7 +36,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 
 - **零配置**——一条 `dsh plugin add` 装好全部；bundle 自注册，无需安装向导。
 - **Team 优先编排**——默认走 DSH 原生的共享任务板（`team_task_*`：写作用域、依赖关系、带 revision 的 CAS 选定），子代理共享同一工作区并行干活；没有任务板时退回标准五阶段流水线（`team-plan → team-prd → team-exec → team-verify → team-fix`），构建在 DSH 原生 `workflow` 上。
-- **自然语言交互**——说清需求即可，38 个 `omd-*` skill 自动加载，无需记命令。
+- **自然语言交互**——说清需求即可，37 个 `omd-*` skill 自动加载，无需记命令。
 - **自动并行**——复杂任务扇出到并行 `subagent`。
 - **持久执行**——Ralph / Autopilot / Ultragoal 不达验证完成不罢休（原生 `ralph` 循环 + `goal` 跨轮目标）。
 - **零运行时开销**——不引入新宿主工具或运行时，只是 DSH 原生原语之上的 skill，保留 DSH 自己的模型路由与沙箱。
@@ -71,8 +71,7 @@ dsh plugin --profile web add @hawk2048/oh-my-dsh
 | deepsearch（代码检索） | [`omd-deepsearch`](skills/omd-deepsearch/SKILL.md) | `grep`/`glob`/`read` 本地定位 |
 | deep-analyze（深度分析） | [`omd-deep-analyze`](skills/omd-deep-analyze/SKILL.md) | 并行 `subagent` 多视角 |
 | ultrathink（深度推理） | [`omd-ultrathink`](skills/omd-ultrathink/SKILL.md) | 纯推理（先不动工具） |
-| ai-slop-cleaner（去 AI 味） | [`omd-ai-slop-cleaner`](skills/omd-ai-slop-cleaner/SKILL.md) | `review`/`edit` 精简 |
-| 说人话（生成期写作纪律） | [`omd-plain-writing`](skills/omd-plain-writing/SKILL.md) | 句式与结构约束 + 输出前八条自查 |
+| 去 AI 味（humanize） | [`omd-humanize`](skills/omd-humanize/SKILL.md) | 写之前定事实 + 已成稿按模式表清理 + 交付前机检 |
 | omc-doctor（自检） | [`omd-doctor`](skills/omd-doctor/SKILL.md) | 安装/挂载诊断 |
 | debug（调试） | [`omd-debug`](skills/omd-debug/SKILL.md) | 复现→定位→最小修复→回归 |
 | release（发布） | [`omd-release`](skills/omd-release/SKILL.md) | git + 测试 + changelog + tag |
@@ -134,7 +133,7 @@ oh-my-dsh/
 │   ├── omd-deepsearch/SKILL.md
 │   ├── omd-deep-analyze/SKILL.md
 │   ├── omd-ultrathink/SKILL.md
-│   ├── omd-ai-slop-cleaner/SKILL.md
+│   ├── omd-humanize/SKILL.md
 │   ├── omd-doctor/SKILL.md
 │   ├── omd-debug/SKILL.md
 │   ├── omd-release/SKILL.md
@@ -154,7 +153,7 @@ oh-my-dsh/
 
 ## 安装 / 使用
 
-一条命令装全部：`/omd-*` 命令、38 个 skill，以及新建会话时能选中的**「oh-my-dsh 编排」preset**。
+一条命令装全部：`/omd-*` 命令、37 个 skill，以及新建会话时能选中的**「oh-my-dsh 编排」preset**。
 
 ```sh
 # git 源码安装（纯 JS/Markdown，零构建，无需 allowBuilds 授权；用 @<tag> 可锁定版本）
@@ -211,7 +210,7 @@ preset 的 id（`oh-my-dsh`）不变，之前选过它的记录仍然有效。�
 - `deepsearch：定位谁调用了这个函数` → `omd-deepsearch`
 - `deep-analyze：深度分析一下这块架构` → `omd-deep-analyze`
 - `ultrathink：想清楚再动手` → `omd-ultrathink`
-- `去 AI 味，精简这段` / `humanize 这段` → `omd-ai-slop-cleaner`
+- `去 AI 味，精简这段` / `humanize 这段` → `omd-humanize`
 - `自检一下 oh-my-dsh 装好没` → `omd-doctor`
 - `debug：排查这个报错` → `omd-debug`
 - `发布 v1.2，写 changelog` → `omd-release`

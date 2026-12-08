@@ -31,7 +31,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'data')
 CN_RUN = re.compile(r'[\u4e00-\u9fff]+')
-STOP_CHARS = set('的了是在和与就都也还把被从对以为这那你我他她它们个不没很更最一每同逐各又再才给出来去上下中种项条份次些多少几两三四五六七八九十百千万先完有')
+STOP_CHARS = set('的了是在和与就都也还把被从对以为这那你我他她它们个不没很更最一每同逐各又再才给出来去上下中种项条份次些多少几两三四五六七八九十百千万先完有必')
 
 # 阈值：调过的默认值，--strict 收紧
 DEFAULTS = {

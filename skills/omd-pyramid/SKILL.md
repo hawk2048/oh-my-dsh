@@ -7,7 +7,7 @@ description: "金字塔结构化表达：把回答/汇报/方案/文档按 Minto
 
 把「有一堆信息要说」变成「别人一遍就能听懂并照做」。方法论来自 Barbara Minto 的《The Pyramid Principle》：**先给答案，再给支撑，同层不重不漏**。
 
-**本插件新增**（OMC 无对应项）：OMC 的表达类纪律只有 `ai-slop-cleaner`（管字面水分），没有管结构的方法论，所以这一条是 oh-my-dsh 自己补的。DSH 侧的原生载体是 `dsh-ui` 围栏（层级 → 组件）、`omd-hud`（进度快照）与 `todo_write`（结构落地）。
+**本插件新增**（OMC 无对应项）：OMC 的表达类纪律只有 `humanize`（管字面水分），没有管结构的方法论，所以这一条是 oh-my-dsh 自己补的。DSH 侧的原生载体是 `dsh-ui` 围栏（层级 → 组件）、`omd-hud`（进度快照）与 `todo_write`（结构落地）。
 
 ## 何时用
 
@@ -87,7 +87,7 @@ S/C 各不超过一句。序言超过 4 行说明你在用背景拖延结论。
 
 ## 与其它模式的关系
 
-- **`omd-ai-slop-cleaner`** 管「字面水分」，本 skill 管「结构错位」——先结构后文字，顺序反了会白删。
+- **`omd-humanize`** 管「字面水分」，本 skill 管「结构错位」——先结构后文字，顺序反了会白删。
 - **`omd-hud`** 是进度快照，不是结论；HUD 之后仍要有一句金字塔式的结论收尾。
 - **`omd-plan` / `omd-review` / `omd-research` / `omd-autoresearch`** 的产出天然是金字塔素材：把它们的表格当层级里的支撑证据，别把过程重讲一遍。
 - **`omd-deep-interview`** 定下来的规格，写给用户时按金字塔呈现（结论 = 定稿的规格，论据 = 关键取舍）。
@@ -113,7 +113,7 @@ S/C 各不超过一句。序言超过 4 行说明你在用背景拖延结论。
   ]},
   {"type":"table","columns":["层","原状","改后"],
    "rows":[["结论","埋在最后","首句，判断句"],["论据","6 条混杂","4 条 MECE"],["支撑","散落正文","表 + 证据链"]]},
-  {"type":"callout","tone":"info","title":"下一步","content":"按新结构重写，再用 ai-slop-cleaner 过一遍文字"}
+  {"type":"callout","tone":"info","title":"下一步","content":"按新结构重写，再用 humanize 过一遍文字"}
 ]}
 ```
 

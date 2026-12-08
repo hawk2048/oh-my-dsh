@@ -7,13 +7,13 @@
 
 **Describe the need; it runs plan → build → review → verify on its own.** An orchestration layer for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): code goes through a pipeline, reports are grounded in facts and pass a gate before delivery. Modes come from [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode), mapped onto DSH's native primitives (`workflow` / `subagent` / `ralph` / `goal`).
 
-> 38 skills + 20 `/omd-*` commands. Two ways in: **natural language** (say what you need) or **slash commands** (type `/omd` for the menu).
+> 37 skills + 20 `/omd-*` commands. Two ways in: **natural language** (say what you need) or **slash commands** (type `/omd` for the menu).
 
 [中文](README.zh.md)
 
 ## Quick Start
 
-One command installs all 38 skills + 20 `/omd-*` commands + the "oh-my-dsh 编排" agent preset (the OMC plugin-marketplace equivalent):
+One command installs all 37 skills + 20 `/omd-*` commands + the "oh-my-dsh 编排" agent preset (the OMC plugin-marketplace equivalent):
 
 ```sh
 dsh plugin --profile web add github:hawk2048/oh-my-dsh
@@ -36,7 +36,7 @@ Restart the profile, type `/omd` to see command candidates, or use natural langu
 
 - **Zero configuration** — one `dsh plugin add` installs everything; the bundle self-registers, no setup wizard.
 - **Team-first orchestration** — the default path is DSH's native shared task board (`team_task_*`: write scopes, dependencies, revision-checked CAS claiming) with subagents sharing one workspace; when the board is unavailable it falls back to the canonical staged pipeline (`team-plan → team-prd → team-exec → team-verify → team-fix`) on DSH's native `workflow`.
-- **Natural language interface** — describe what you want; the 38 `omd-*` skills auto-load, nothing to memorize.
+- **Natural language interface** — describe what you want; the 37 `omd-*` skills auto-load, nothing to memorize.
 - **Automatic parallelization** — complex tasks fan out across parallel `subagent`s.
 - **Persistent execution** — Ralph / Autopilot / Ultragoal keep going until verified complete (native `ralph` loops + `goal` cross-turn objectives).
 - **Zero runtime overhead** — adds no new host tools or runtime, just skills over DSH's native primitives, so you keep DSH's own model routing and sandbox.
@@ -71,7 +71,7 @@ Aligned to OMC **v5.3.0** (the `plan → execute → review → verify` pipeline
 | deepsearch | [`omd-deepsearch`](skills/omd-deepsearch/SKILL.md) | `grep`/`glob`/`read` local lookup |
 | deep-analyze | [`omd-deep-analyze`](skills/omd-deep-analyze/SKILL.md) | parallel `subagent` multi-angle |
 | ultrathink | [`omd-ultrathink`](skills/omd-ultrathink/SKILL.md) | pure reasoning (no tools first) |
-| ai-slop-cleaner | [`omd-ai-slop-cleaner`](skills/omd-ai-slop-cleaner/SKILL.md) | `review`/`edit` tightening |
+| humanize | [`omd-humanize`](skills/omd-humanize/SKILL.md) | facts first when writing, pattern table when rewriting, gate before delivery |
 | omc-doctor | [`omd-doctor`](skills/omd-doctor/SKILL.md) | install/mount diagnostics |
 | debug | [`omd-debug`](skills/omd-debug/SKILL.md) | reproduce→isolate→fix→regress |
 | release | [`omd-release`](skills/omd-release/SKILL.md) | git + tests + changelog + tag |
@@ -133,7 +133,7 @@ oh-my-dsh/
 │   ├── omd-deepsearch/SKILL.md
 │   ├── omd-deep-analyze/SKILL.md
 │   ├── omd-ultrathink/SKILL.md
-│   ├── omd-ai-slop-cleaner/SKILL.md
+│   ├── omd-humanize/SKILL.md
 │   ├── omd-doctor/SKILL.md
 │   ├── omd-debug/SKILL.md
 │   ├── omd-release/SKILL.md
@@ -153,7 +153,7 @@ oh-my-dsh/
 
 ## Install / usage
 
-One command installs the whole thing: the `/omd-*` commands, 38 skills, and an **agent preset** you can pick when creating a session.
+One command installs the whole thing: the `/omd-*` commands, 37 skills, and an **agent preset** you can pick when creating a session.
 
 ```sh
 # git source (pure JS/Markdown, zero build, no allowBuilds needed; pin with @<tag>)
@@ -210,7 +210,7 @@ Two equivalent ways:
 - `deepsearch: who calls this function` → `omd-deepsearch`
 - `deep-analyze this architecture` → `omd-deep-analyze`
 - `ultrathink before acting` → `omd-ultrathink`
-- `strip the AI slop` / `humanize this` → `omd-ai-slop-cleaner`
+- `strip the AI slop` / `humanize this` → `omd-humanize`
 - `self-check the install` → `omd-doctor`
 - `debug this error` → `omd-debug`
 - `release v1.2 with changelog` → `omd-release`

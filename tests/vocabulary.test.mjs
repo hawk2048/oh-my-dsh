@@ -13,7 +13,7 @@
 // test missed `裸奔`, which the gate itself flags. When python3 is unavailable the
 // embedded FALLBACK list keeps the check alive and says so.
 //
-// `omd-plain-writing` is exempt from the word scan: its job is to show the
+// `omd-humanize` is exempt from the word scan: its job is to show the
 // banned word next to the plain replacement.
 
 import { spawnSync } from 'node:child_process';
@@ -96,7 +96,7 @@ const skills = readdirSync(skillsDir, { withFileTypes: true })
 
 failed += report(
   `skill bodies use none of the gate's banned words (${words.length} words from ${wordSource})`,
-  scan(skills.filter((s) => s.name !== 'omd-plain-writing')),
+  scan(skills.filter((s) => s.name !== 'omd-humanize')),
   '换成日常说法：台账→清单，闸门→检查，落盘→存成文件，骨架→结构，判据→判断标准。'
 );
 

@@ -23,7 +23,7 @@ description: "最小改动纪律：做最小而正确的改动——先确认存
 
 - `omd-execute` 的实现阶段应默认套用本纪律，避免 diff 膨胀。
 - `omd-review` 要专门盯「超出必要范围的改动」。
-- 与 `omd-ai-slop-cleaner` 互补：一个管「改得少」，一个管「写得干净」。
+- 与 `omd-humanize` 互补：一个管「改得少」，一个管「写得干净」。
 
 ## 收尾：HUD
 

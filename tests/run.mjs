@@ -70,6 +70,9 @@ run('demo-gate.test.mjs', process.execPath, ['tests/demo-gate.test.mjs'], repoRo
 // here, so a new piece of jargon fails CI instead of waiting for a reader to notice.
 run('wordwatch.test.mjs', process.execPath, ['tests/wordwatch.test.mjs'], repoRoot);
 
+// Every skill is read in full each time it loads, so it has a word budget.
+run('skill-budget.test.mjs', process.execPath, ['tests/skill-budget.test.mjs'], repoRoot);
+
 // The writing checker and the evidence checker ship with omd-autoresearch, and
 // the comment checker ships with omd-comment-discipline. Their self tests need a
 // python3 on PATH; when there is none this guard says so instead of failing,

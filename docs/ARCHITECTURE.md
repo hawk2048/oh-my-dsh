@@ -92,7 +92,7 @@ OMC 的 HUD 是 CLI 状态栏。DSH 是 Web GUI，且已有 `genui` skill 渲染
 
 `/omd-plan` `/omd-execute` `/omd-review` `/omd-verify` `/omd-team` `/omd-autopilot` `/omd-ralph` `/omd-deep-interview` `/omd-ralplan` `/omd-research` `/omd-autoresearch` `/omd-ultragoal` `/omd-pyramid` 由 `commands/omd-commands.mjs` 提供，是一个随 preset 打包的 ESM 插件：
 
-这 20 条之外，其余 18 个 skill（`hud`、`tdd`、`deepsearch`、`deep-analyze`、`ultrathink`、`ai-slop-cleaner`、`doctor`、`debug`、`release`、`remember`、`cancel`、`minimal-code-discipline`、`comment-discipline`、`external-context`、`visual-verdict`、`skillify`、`wiki`、`help`）是**纯自然语言触发的 skill**（无斜杠命令），靠 skill 的 `description` 写清触发词，由模型自动加载。
+这 20 条之外，其余 17 个 skill（`hud`、`tdd`、`deepsearch`、`deep-analyze`、`ultrathink`、`humanize`、`doctor`、`debug`、`release`、`remember`、`cancel`、`minimal-code-discipline`、`comment-discipline`、`external-context`、`visual-verdict`、`skillify`、`wiki`、`help`）是**纯自然语言触发的 skill**（无斜杠命令），靠 skill 的 `description` 写清触发词，由模型自动加载。
 
 - 组合里用**包名**引用：`name: '@hawk2048/oh-my-dsh/commands'`。声明式 preset 的 `baseUrl` 是 **profile 目录**，不是预设目录，`'./commands/omd-commands.mjs'` 会在 profile 下找不到模块（日志里的 `command-omd (...): never started` 就是这么来的）。包名由 profile 的 `node_modules` 解析，npm 与 git 两种装法都成立。
 - 插件 `inject: ['commands']`，复用 DSH 自带的命令注册表（与内置 `/goal` 的 `command-goal` 同一机制），**不引入新服务**。
