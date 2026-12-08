@@ -1,8 +1,8 @@
 # 说人话：可直接粘贴的写作约束
 
-> **omd preset 已默认内置精简版**：`agent.cordis.yml` 与 `cordis.patch.yml` 的 persona 里带一份
-> 「禁用 → 替代」清单，每轮请求都会渲染，不需要加载 skill、也不需要用户触发。本文是全表与例子，
-> 用于人工对照和改写；`omd-plain-writing` skill 是完整纪律；`report_lint.py` 是可机检的部分。
+> **persona 里只有正向说法，没有禁用词清单**（0.6.3 起）：每轮渲染的是一组「该怎么说」的示例。
+> 把禁用词列进每轮上下文，等于每轮把它们再送一遍。本文是全表与例子，用于人工对照和改写；
+> `omd-plain-writing` skill 是完整纪律，按需加载；`report_lint.py` 是可机检的部分。
 
 把下面这段贴到系统提示词、agent 指令、或 preset 的 persona 里。约三百字，每轮都加载也不重。
 
