@@ -10,6 +10,8 @@ description: "说人话：生成期的写作纪律——落笔前先定具体事
 > **精简禁止清单已内置在 preset persona 里，每轮生效**，不需要触发、也不需要加载本 skill。
 > 本 skill 提供全表、改写例子和输出前自查；要机检，用
 > `../omd-autoresearch/references/report_lint.py`（已覆盖对偶句、借代、两字缩写、空转连接）。
+> 交付前跑 `python ../omd-autoresearch/references/report_lint.py 稿子.md --strict`，也支持 `-` 从标准输入读；
+> 退出码非 0 就按提示改，改到 PASS 再交。
 
 这份纪律在**动笔之前**生效，不是写完再改。加载后，输出前过一遍末尾的自查表。
 

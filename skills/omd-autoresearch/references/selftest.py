@@ -54,6 +54,10 @@ def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
 
 
+def run_stdin(cmd, text):
+    return subprocess.run(cmd, input=text, capture_output=True, text=True, encoding="utf-8")
+
+
 def main() -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -77,6 +81,9 @@ def main() -> int:
         cases.append(("正常段落应通过", run([sys.executable, str(LINT), str(good), "--quiet", "--strict"]).returncode == 0))
         cases.append(("对偶句与自我更正应拦下", run([sys.executable, str(LINT), str(bad), "--quiet", "--strict"]).returncode == 1))
         cases.append(("引用卦话应放行", run([sys.executable, str(LINT), str(quote), "--quiet", "--strict"]).returncode == 0))
+        # 交付闸门走标准输入：任何技能的草稿都能直接过闸，不必先落盘。
+        cases.append(("标准输入应能过闸", run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"], GOOD).returncode == 0))
+        cases.append(("标准输入里的烂文本应拦下", run_stdin([sys.executable, str(LINT), "-", "--quiet", "--strict"], BAD).returncode == 1))
         cases.append(("完好证据清单应通过", run([sys.executable, str(EVID), str(ev_ok), "--report", str(good)]).returncode in (0, 1)))
         cases.append(("重复编号应拦下", run([sys.executable, str(EVID), str(ev_bad), "--report", str(rp_bad)]).returncode == 1))
         cases.append(("断链应拦下", "[S09]" in REPORT_BROKEN and run([sys.executable, str(EVID), str(ev_ok), "--report", str(rp_bad)]).returncode == 1))

@@ -8,6 +8,7 @@ report_lint.py — 报告文字体检器（omd-autoresearch 附带的机器闸�
 
 用法：
     python report_lint.py 报告.md                 # 整篇
+    python report_lint.py - < 草稿.md             # 从标准输入读，交付前过闸用
     python report_lint.py 节.md --scale 0.6 --quiet  # 节级（短文本放宽密度阈值）
     python report_lint.py 报告.md --json          # 机器可读
 
@@ -232,7 +233,10 @@ def main() -> int:
                          "规则表必须引用禁词，密度指标对它无意义。")
     args = ap.parse_args()
 
-    raw = open(args.path, encoding="utf-8").read()
+    if args.path == "-":
+        raw = sys.stdin.read()
+    else:
+        raw = open(args.path, encoding="utf-8").read()
     text = strip_code(raw)
     n = len(CN_CHAR.findall(text)) or 1
     per1000 = 1000.0 / n
